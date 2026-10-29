@@ -1,5 +1,5 @@
 import cv2
-import numpy 
+import numpy
 import math
 
 input = [cv2.imread("battleShip.jpg"),cv2.imread("battleShip2.jpg"),cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
@@ -30,7 +30,7 @@ class ImageAdjusting:
     def inColorRange(self, color, colorRange):
         for i in colorRange:
             if (i[0] < color[0] < i[1] and i[2] < color[1] < i[3] and i[4] < color[2] < i[5]):
-                return True     
+                return True
         return False
     def hsvToCVHsv(self, colorRange):
             for outer, i in enumerate(colorRange):
@@ -67,7 +67,7 @@ class GridPoints:
         points = []
         print("Eliminating unfit points...")
         for cur in range(0,totalLabels):
-            area = values[cur, cv2.CC_STAT_AREA]  
+            area = values[cur, cv2.CC_STAT_AREA]
             if 100 > area or area > 30000:
                 totalLabels-= 1
                 continue
@@ -82,7 +82,7 @@ class GridPoints:
             closest[cur][0] = curPoint
             for find in range(0, totalLabels):
                 if (find) == cur:
-                    continue 
+                    continue
                 curDist = ((int(points[find][0]) - curPoint[0]), (int(points[find][1])- curPoint[1]))
                 temp = curDist
                 for i in range(1,len(closest[cur])):
@@ -97,14 +97,14 @@ class GridPoints:
                 y[i-1] = closest[cur][i][1]
                 if abs(x[i-1]) > abs(y[i-1]):
                     diffY[self.findSign(x[i-1], y[i-1])] += 1
-                else: 
+                else:
                     diffX[self.findSign(x[i-1], y[i-1])] += 1
             x.sort(key=abs)
             y.sort(key=abs)
             totalDiffMax.extend([(x[2],y[2]),(x[3],y[3])])
             totalDiffMin.extend([(x[0],y[0]),(x[1],y[1])])
-        xSign = 0 if diffX[0] - 30 < diffX[1] < diffX[0] + 30 else diffX.index(max(diffX)) * -2 + 1 
-        ySign = 0 if diffY[0] - 30 < diffY[1] < diffY[0] + 30 else diffY.index(max(diffY)) * -2 + 1 
+        xSign = 0 if diffX[0] - 30 < diffX[1] < diffX[0] + 30 else diffX.index(max(diffX)) * -2 + 1
+        ySign = 0 if diffY[0] - 30 < diffY[1] < diffY[0] + 30 else diffY.index(max(diffY)) * -2 + 1
         print()
         return closest, totalDiffMax, totalDiffMin, totalLabels, xSign, ySign
     def findSign(self, num1, num2):
@@ -124,16 +124,19 @@ class GridAnalysis:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
+            cv2.namedWindow(f'output {num} iteration {iters}', cv2.WINDOW_NORMAL)
             cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
             (grid, downVector, rightVector) = self.analyseImage(input)
             points = len(grid)
             iters+=1
+        cv2.namedWindow(f'output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
         output = self.drawLines(output, grid, downVector, rightVector)
         grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
+        cv2.namedWindow(f'Output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
         print("Finished")
     def analyseImage(self, image):
@@ -147,7 +150,7 @@ class GridAnalysis:
         maxX, maxY = zip(*totalDiffMax)
         minX, minY = zip(*totalDiffMin)
         values = (maxX, maxY, minX, minY)
-        averageDiff = [0,0,0,0] 
+        averageDiff = [0,0,0,0]
         print("Finding vectors between points...")
         for i in range(0,len(values)):
             sortedList = list(values[i])
@@ -187,7 +190,7 @@ class GridAnalysis:
         for i in range(0,len(grid)):
             # cv2.putText(image,str(self.connectedPoints(grid, i, downVector, rightVector, image)[0]), grid[i][0],cv2.FONT_HERSHEY_COMPLEX,2,(0,255,0),2)
             pointsConnected = self.connectedPoints(grid, i, downVector, rightVector)
-            if (pointsConnected > 5): 
+            if (pointsConnected > 5):
                 outputGrid.append(grid[i])
             print(f"\rPoint {i} of {len(grid)} is connected to {pointsConnected} points", end="", flush=True)
         print()
@@ -221,7 +224,7 @@ class GridAnalysis:
         comparePoint = None
         for i in range(9,-1,-1):
             for j in range(10):
-                if newGrid[i][j] != None: 
+                if newGrid[i][j] != None:
                     continue
                 if j == 0:
                     comparePoint = (newGrid[i+1][0][0] - downVector[0], newGrid[i+1][0][1] - downVector[1])
@@ -247,7 +250,7 @@ class GridAnalysis:
         return image
     def comparePoints(self, origin, comparePoint, allowance):
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
-        
+
 
 for i in range(3,len(input)):
     GridAnalysis().startAnalysis(input[i], i)
