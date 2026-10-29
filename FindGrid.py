@@ -1,8 +1,20 @@
+from email.mime import image
+
 import cv2
 import numpy 
 import math
 
 input = [cv2.imread("battleShip.jpg"),cv2.imread("battleShip2.jpg"),cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
+
+def showFitted(name, image):
+    height, width = image.shape[:2]
+    scale = min(1100 / width, 900 / height, 1)
+    display_size = (round(width * scale), round(height * scale))
+    display_image = cv2.resize(image, display_size) if scale < 1 else image
+    cv2.namedWindow(name, cv2.WINDOW_NORMAL)
+    cv2.imshow(name, display_image)
+    cv2.resizeWindow(name, *display_size)
+
 class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
@@ -124,18 +136,70 @@ class GridAnalysis:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
-            cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
+            showFitted(f'output {num} iteration {iters}', input)
             (grid, downVector, rightVector) = self.analyseImage(input)
             points = len(grid)
             iters+=1
-        cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
+        showFitted(f'output {num}', input)
         output = self.drawLines(output, grid, downVector, rightVector)
         grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
-        cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
+        showFitted(f'Output {num}', output)
         print("Finished")
+    def findGridCenters(self, image):
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        gray = cv2.medianBlur(gray, 5)
+        circles = cv2.HoughCircles(
+            gray,
+            cv2.HOUGH_GRADIENT,
+            dp=1.2,
+            minDist=90,
+            param1=100,
+            param2=40,
+            minRadius=12,
+            maxRadius=40,
+        )
+        if circles is None:
+            return []
+
+        height, width = image.shape[:2]
+        board_circles = circles[0]
+        board_circles = board_circles[
+            (board_circles[:, 1] > height * 0.22)
+            & (board_circles[:, 0] > width * 0.16)
+            & (board_circles[:, 0] < width * 0.90)
+        ]
+        if len(board_circles) < 50:
+            return []
+
+        criteria = (
+            cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER,
+            100,
+            0.1,
+        )
+        axis_centers = []
+        for axis in (0, 1):
+            values = board_circles[:, axis].astype(numpy.float32).reshape(-1, 1)
+            _, _, centers = cv2.kmeans(
+                values,
+                10,
+                None,
+                criteria,
+                10,
+                cv2.KMEANS_PP_CENTERS,
+            )
+            axis_centers.append(numpy.sort(centers.ravel()))
+
+        column_centers, row_centers = axis_centers
+        return [
+            [
+                (int(round(column_centers[column])), int(round(row_centers[row])))
+                for column in range(10)
+            ]
+            for row in range(10)
+        ]
     def analyseImage(self, image):
         analysis = BlobAnalysis().findBlobs(image)
         rawGrid = GridPoints().findGridPoints(analysis)
@@ -249,6 +313,76 @@ class GridAnalysis:
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
         
 
-for i in range(3,len(input)):
-    GridAnalysis().startAnalysis(input[i], i)
+yellowimage = cv2.imread('battle gul1.jpg', cv2.IMREAD_COLOR)
+
+
+class ColorThresholding:
+    def yellowThreshold(self, image):
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        kernel = numpy.ones((5, 5), numpy.uint8)
+        
+        lower_yellow = (19, 130, 220)
+        upper_yellow = (27, 220, 255)
+        
+        thresh = cv2.inRange(image, lower_yellow, upper_yellow)
+        thresh = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
+        return thresh
+
+class FindYellow:
+    def yellowGrid(self, image):
+        print("Finding yellow grid...")
+        grid_centers = GridAnalysis().findGridCenters(image)
+        if not grid_centers:
+            print("Could not detect the 10 by 10 grid.")
+            return []
+
+        yellow_mask = ColorThresholding().yellowThreshold(image)
+        component_count, _, stats, centroids = cv2.connectedComponentsWithStats(
+            yellow_mask,
+            8,
+            cv2.CV_32S,
+        )
+        positions = []
+        for component in range(1, component_count):
+            if stats[component, cv2.CC_STAT_AREA] < 100:
+                continue
+
+            center_x, center_y = centroids[component]
+            row, column = min(
+                (
+                    (row_index, column_index)
+                    for row_index in range(10)
+                    for column_index in range(10)
+                ),
+                key=lambda cell: (
+                    (grid_centers[cell[0]][cell[1]][0] - center_x) ** 2
+                    + (grid_centers[cell[0]][cell[1]][1] - center_y) ** 2
+                ),
+            )
+            position = f"{chr(ord('A') + row)}{column + 1}"
+            positions.append(position)
+            cv2.putText(
+                image,
+                position,
+                (int(center_x) + 35, int(center_y)),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1.2,
+                (0, 0, 255),
+                3,
+            )
+
+        print("Yellow pegs found at:", ", ".join(positions))
+        showFitted("Yellow threshold", yellow_mask)
+        return positions
+
+
+
+#for i in range(0,len(input)):
+    #GridAnalysis().startAnalysis(input[i], i)
+
+FindYellow().yellowGrid(yellowimage)
+showFitted('Yellow positions', yellowimage)
+
+
 cv2.waitKey(0)
+cv2.destroyAllWindows()
