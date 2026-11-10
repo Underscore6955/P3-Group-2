@@ -1,17 +1,30 @@
 using UnityEngine;
 
+// Makes a rigidbody float on top of water.
+// Each float point acts like a spring that pushes the object upward.
 [RequireComponent(typeof(Rigidbody))]
 public class WaterBuoyancy : MonoBehaviour
 {
+    // Used only in the editor to draw a small force arrow for each float point.
     const float GizmoForceScale = 0.15f;
 
+    // These are the points on the object that feel the water.
     [SerializeField] Transform[] floatPoints;
+
+    // This tells us which water material is being used for the wave height.
     [SerializeField] Renderer waterRenderer;
+
+    // Higher values make the object rise more strongly.
     [SerializeField, Min(0f)] float springStrength = 30f;
+
+    // Controls how quickly the object settles and stops bouncing.
     [SerializeField, Range(0f, 2f)] float dampingRatio = 1f;
+
+    // If the object is this far above the water, the force fades out.
     [SerializeField, Min(0f), Tooltip("Distance above the water where float points respond to the surface.")]
     float surfaceDampingDistance = 1.5f;
 
+    // Finds all child objects and uses them as float points.
     [ContextMenu("Collect Float Points")]
     void CollectFloatPoints()
     {
@@ -27,48 +40,57 @@ public class WaterBuoyancy : MonoBehaviour
 
     Rigidbody body;
 
-    void Awake()
+    public void SetWaterRenderer(Renderer renderer)
     {
-        body = GetComponent<Rigidbody>();
+        waterRenderer = renderer;
+        if (HasRequiredWaterSetup())
+            enabled = true;
+    }
 
+    bool HasRequiredWaterSetup()
+    {
         if (waterRenderer == null)
-        {
-            Debug.LogError("Assign the water renderer to WaterBuoyancy.", this);
-            enabled = false;
-            return;
-        }
+            return false;
 
         Material waterMaterial = waterRenderer.sharedMaterial;
         if (waterMaterial == null ||
             !waterMaterial.HasProperty(WaveAmplitudeId) ||
             !waterMaterial.HasProperty(WaveFrequencyId) ||
             !waterMaterial.HasProperty(WaveSpeedId))
-        {
-            Debug.LogError("The water renderer must use a material with _Wave_Amplitude, _Wave_Frequency, and _Wave_Speed properties.", this);
-            enabled = false;
-            return;
-        }
+            return false;
 
         if (floatPoints == null || floatPoints.Length == 0)
-        {
-            Debug.LogError("Add at least one float point to WaterBuoyancy.", this);
-            enabled = false;
-            return;
-        }
+            return false;
 
         foreach (Transform point in floatPoints)
         {
             if (point == null)
-            {
-                Debug.LogError("Assign every float point on WaterBuoyancy.", this);
-                enabled = false;
-                return;
-            }
+                return false;
         }
+
+        return true;
     }
 
+    // Make sure the setup is valid before the object starts floating.
+    void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        if (body == null)
+            body = gameObject.AddComponent<Rigidbody>();
+
+        if (waterRenderer == null)
+            return;
+
+        if (!HasRequiredWaterSetup())
+            return;
+    }
+
+    // Apply the up-and-down force each physics step.
     void FixedUpdate()
     {
+        if (!HasRequiredWaterSetup())
+            return;
+
         Material waterMaterial = waterRenderer.sharedMaterial;
         float waveAmplitude = waterMaterial.GetFloat(WaveAmplitudeId);
         float waveFrequency = waterMaterial.GetFloat(WaveFrequencyId);
@@ -101,6 +123,7 @@ public class WaterBuoyancy : MonoBehaviour
         }
     }
 
+    // Draw the float points and the force arrows in the editor.
     void OnDrawGizmos()
     {
         if (floatPoints == null)
@@ -166,6 +189,7 @@ public class WaterBuoyancy : MonoBehaviour
         }
     }
 
+    // Calculate how much upward force this one float point should add.
     float GetVerticalForce(
         Vector3 pointPosition,
         float surfaceY,
@@ -193,6 +217,7 @@ public class WaterBuoyancy : MonoBehaviour
         return buoyancyForce - relativeVerticalVelocity * dampingPerPoint * dampingWeight;
     }
 
+    // Returns the wave height at a world position.
     float GetWaterSurfaceHeight(Vector3 worldPosition, float waveAmplitude, float waveFrequency, float waveSpeed)
     {
         Transform waterTransform = waterRenderer.transform;
