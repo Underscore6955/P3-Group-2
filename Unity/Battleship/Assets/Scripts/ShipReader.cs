@@ -8,6 +8,7 @@ public class ShipReader : MonoBehaviour
 {
     public BattleGrid grid;
     public GridVisual visual;
+    public BoardState board;
     public int port = 5005;
 
     [Header("Fake input for testing")]
@@ -21,6 +22,12 @@ public class ShipReader : MonoBehaviour
     void Start()
     {
         shipCells = new bool[grid.width, grid.height];
+        if (board == null)
+            board = FindAnyObjectByType<BoardState>();
+
+        if (testShips != null)
+            SetShips(testShips);
+
         client = new UdpClient(port);
         client.BeginReceive(OnReceive, null);
     }
@@ -56,9 +63,16 @@ public class ShipReader : MonoBehaviour
     public void SetShips(List<Vector2Int> cells)
     {
         shipCells = new bool[grid.width, grid.height];
-        foreach (var c in cells)
-            if (grid.InBounds(c)) shipCells[c.x, c.y] = true;
-        visual.ShowShips(shipCells);
+        if (cells != null)
+        {
+            foreach (var c in cells)
+                if (grid.InBounds(c)) shipCells[c.x, c.y] = true;
+        }
+
+        if (visual != null)
+            visual.ShowShips(shipCells);
+        if (board != null)
+            board.SetShips(cells);
     }
 
     [ContextMenu("Apply test ships")]

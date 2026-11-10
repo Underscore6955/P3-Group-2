@@ -28,6 +28,15 @@ public class BattleGrid : MonoBehaviour
     public bool InBounds(Vector2Int c) =>
         c.x >= 0 && c.x < width && c.y >= 0 && c.y < height;
 
+    public string CellName(Vector2Int cell)
+    {
+        if (!InBounds(cell))
+            return "Invalid";
+
+        char column = (char)('A' + cell.x);
+        return $"{column}{cell.y + 1}";
+    }
+
     // Shows the grid in the Scene view so you can line it up with the water
     void OnDrawGizmos()
     {

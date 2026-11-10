@@ -14,6 +14,7 @@ public class GridVisual : MonoBehaviour
 
     Renderer[,] tiles;
     MaterialPropertyBlock block;
+    bool[,] pendingShips;
 
     void Start()
     {
@@ -31,6 +32,9 @@ public class GridVisual : MonoBehaviour
             tiles[x, y] = tile.GetComponent<Renderer>();
             SetState(x, y, CellState.Unknown);
         }
+
+        if (pendingShips != null)
+            ShowShips(pendingShips);
     }
 
     public void SetState(int x, int y, CellState state)
@@ -47,10 +51,25 @@ public class GridVisual : MonoBehaviour
 
     public void ShowShips(bool[,] ships)
     {
+        if (ships == null)
+            return;
+
+        if (tiles == null)
+        {
+            pendingShips = (bool[,])ships.Clone();
+            return;
+        }
+
+        pendingShips = null;
         for (int x = 0; x < grid.width; x++)
         for (int y = 0; y < grid.height; y++)
         {
-            if (!ships[x, y]) continue;
+            if (!ships[x, y])
+            {
+                SetState(x, y, CellState.Unknown);
+                continue;
+            }
+
             tiles[x, y].GetPropertyBlock(block);
             block.SetColor("_BaseColor", shipColor);
             tiles[x, y].SetPropertyBlock(block);
