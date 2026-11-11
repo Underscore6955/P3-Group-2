@@ -9,6 +9,7 @@ public class ShipReader : MonoBehaviour
     public BattleGrid grid;
     public GridVisual visual;
     public BoardState board;
+    // UDP-porten, hvor programmet modtager skibsdata.
     public int port = 5005;
 
     [Header("Fake input for testing")]
@@ -36,19 +37,20 @@ public class ShipReader : MonoBehaviour
     {
         var ep = new IPEndPoint(IPAddress.Any, 0);
         byte[] data = client.EndReceive(ar, ref ep);
+        // Modtagelsen sker asynkront; gem beskeden, så Unity kan behandle den senere.
         lock (incoming) incoming.Enqueue(Encoding.UTF8.GetString(data));
         client.BeginReceive(OnReceive, null);
     }
 
     void Update()
     {
-        // Unity API can only be used on the main thread, so handle messages here
+        // Unity-funktioner skal bruges på hovedtråden, så beskederne behandles her.
         lock (incoming)
             while (incoming.Count > 0)
                 SetShips(Parse(incoming.Dequeue()));
     }
 
-    // message format: "1,2;1,3;1,4"
+    // Beskedformat: "1,2;1,3;1,4", hvor hvert koordinatsæt er en skibscelle.
     List<Vector2Int> Parse(string msg)
     {
         var list = new List<Vector2Int>();
