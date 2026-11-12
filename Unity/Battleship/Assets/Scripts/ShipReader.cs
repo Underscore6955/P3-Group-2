@@ -10,30 +10,38 @@ public class ShipReader : MonoBehaviour
     public GridVisual visual;
     public BoardState board;
     // UDP-porten, hvor programmet modtager skibsdata.
-    public int port = 5005;
+    //public int port = 5005;
 
     [Header("Fake input for testing")]
     public List<Vector2Int> testShips;
 
     public bool[,] shipCells;
 
-    UdpClient client;
-    readonly Queue<string> incoming = new Queue<string>();
+    /* UdpClient client;
+    readonly Queue<string> incoming = new Queue<string>(); */
 
-    void Start()
+    //Ship coordinates can be changed in server.py, remember the run the server.
+    //Didnt delete anything yet, only commenting things out for testing purposes
+    //Feel free to uncomment :)
+	private void Awake()
+	{
+		testShips = gameObject.GetComponent<ReqData>().Test();
+	}
+
+	void Start()
     {
         shipCells = new bool[grid.width, grid.height];
         if (board == null)
             board = FindAnyObjectByType<BoardState>();
 
-        if (testShips != null)
+		if (testShips != null)
             SetShips(testShips);
 
-        client = new UdpClient(port);
-        client.BeginReceive(OnReceive, null);
+        /* client = new UdpClient(port);
+         * client.BeginReceive(OnReceive, null); */
     }
 
-    void OnReceive(System.IAsyncResult ar)
+    /*void OnReceive(System.IAsyncResult ar)
     {
         var ep = new IPEndPoint(IPAddress.Any, 0);
         byte[] data = client.EndReceive(ar, ref ep);
@@ -60,7 +68,7 @@ public class ShipReader : MonoBehaviour
             list.Add(new Vector2Int(int.Parse(p[0]), int.Parse(p[1])));
         }
         return list;
-    }
+    }*/
 
     public void SetShips(List<Vector2Int> cells)
     {
@@ -80,5 +88,5 @@ public class ShipReader : MonoBehaviour
     [ContextMenu("Apply test ships")]
     void ApplyTest() => SetShips(testShips);
 
-    void OnDestroy() => client?.Close();
+    //void OnDestroy() => client?.Close();
 }
