@@ -35,10 +35,10 @@ while True:
             FindGrid.GridAnalysis().startAnalysis(img, 3)
         except:
             print("Could not detect points.")
+        cv2.imshow("meow", img)
+        cv2.waitKey(0)
     else:
         print(str(raw, "utf-8"))
 
     c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
     c.close()
-    cv2.imshow("meow", img)
-    cv2.waitKey(0)
