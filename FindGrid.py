@@ -251,7 +251,9 @@ class GridAnalysis:
     def comparePoints(self, origin, comparePoint, allowance):
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
 
-
-for i in range(3,len(input)):
-    GridAnalysis().startAnalysis(input[i], i)
-cv2.waitKey(0)
+#The code only automatically runs if the script was run directly, and not called by another script.
+#Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
+if __name__ == '__main__':
+    for i in range(3,len(input)):
+        GridAnalysis().startAnalysis(input[i], i)
+    cv2.waitKey(0)

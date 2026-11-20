@@ -1,5 +1,8 @@
 import socket
 import json
+import numpy as np
+import cv2
+import FindGrid
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 host = "127.0.0.1"
@@ -21,6 +24,21 @@ s.listen(1)
 while True:
     c, addr = s.accept()
     print("Connected with: ", addr)
-    print(str(c.recv(1024), "utf-8"))
+    size = int(c.recv(64))
+    raw = c.recv(size)
+
+    if size > 40:
+        nparr = np.frombuffer(raw, np.uint8)
+        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        FindGrid.input = img
+        try:
+            FindGrid.GridAnalysis().startAnalysis(img, 3)
+        except:
+            print("Could not detect points.")
+    else:
+        print(str(raw, "utf-8"))
+
     c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
     c.close()
+    cv2.imshow("meow", img)
+    cv2.waitKey(0)
