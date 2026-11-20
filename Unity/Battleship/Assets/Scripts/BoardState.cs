@@ -9,9 +9,6 @@ public class BoardState : MonoBehaviour
     public BattleGrid grid;
     public GridVisual visual;
 
-    [Header("Ships on this board (for testing, CV can call SetShips later)")]
-    public List<Vector2Int> testShips;
-
     public event Action AllShipsSunk;
 
     bool[,] ships;
@@ -21,8 +18,7 @@ public class BoardState : MonoBehaviour
     void Awake()
     {
         cells = new CellState[grid.width, grid.height]; // all Unknown by default
-        if (testShips != null)
-            SetShips(testShips);
+        ships = new bool[grid.width, grid.height];
     }
 
     public void SetShips(List<Vector2Int> shipList)

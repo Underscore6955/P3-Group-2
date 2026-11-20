@@ -11,15 +11,19 @@ public class GridVisual : MonoBehaviour
     public Color unknownColor = new Color(1, 1, 1, 0.1f);
     public Color missColor    = new Color(0.6f, 0.8f, 1f, 0.5f);
     public Color hitColor     = new Color(1f, 0.2f, 0.2f, 0.6f);
+    public Color shipColor = new Color(0.2f, 1f, 0.3f, 0.6f);
 
     Renderer[,] tiles;
     MaterialPropertyBlock block;
-    bool[,] pendingShips;
+    bool[,] ships;
+    CellState[,] states;
+    bool showShips = true;
 
     void Start()
     {
         block = new MaterialPropertyBlock();
         tiles = new Renderer[grid.width, grid.height];
+        states = new CellState[grid.width, grid.height];
 
         for (int x = 0; x < grid.width; x++)
         for (int y = 0; y < grid.height; y++)
@@ -32,48 +36,52 @@ public class GridVisual : MonoBehaviour
             tiles[x, y] = tile.GetComponent<Renderer>();
             SetState(x, y, CellState.Unknown);
         }
-
-        if (pendingShips != null)
-            ShowShips(pendingShips);
     }
 
     public void SetState(int x, int y, CellState state)
     {
-        Color c = state == CellState.Hit ? hitColor
-                : state == CellState.Miss ? missColor
-                : unknownColor;
-
-        tiles[x, y].GetPropertyBlock(block);
-        block.SetColor("_BaseColor", c); // URP. Use "_Color" for built-in pipeline
-        tiles[x, y].SetPropertyBlock(block);
+        states[x, y] = state;
+        RenderCell(x, y);
     }
-    public Color shipColor = new Color(0.2f, 1f, 0.3f, 0.6f);
 
     public void ShowShips(bool[,] ships)
     {
         if (ships == null)
             return;
 
-        if (tiles == null)
-        {
-            pendingShips = (bool[,])ships.Clone();
-            return;
-        }
+        this.ships = (bool[,])ships.Clone();
+        RenderAll();
+    }
 
-        pendingShips = null;
+    public void SetShipsVisible(bool visible)
+    {
+        showShips = visible;
+        RenderAll();
+    }
+
+    void RenderAll()
+    {
+        if (tiles == null)
+            return;
+
         for (int x = 0; x < grid.width; x++)
         for (int y = 0; y < grid.height; y++)
-        {
-            if (!ships[x, y])
-            {
-                SetState(x, y, CellState.Unknown);
-                continue;
-            }
-
-            tiles[x, y].GetPropertyBlock(block);
-            block.SetColor("_BaseColor", shipColor);
-            tiles[x, y].SetPropertyBlock(block);
-        }
+            RenderCell(x, y);
     }
-    
+
+    void RenderCell(int x, int y)
+    {
+        if (tiles == null)
+            return;
+
+        CellState state = states[x, y];
+        Color color = state == CellState.Hit ? hitColor
+                    : state == CellState.Miss ? missColor
+                    : showShips && ships != null && ships[x, y] ? shipColor
+                    : unknownColor;
+
+        tiles[x, y].GetPropertyBlock(block);
+        block.SetColor("_BaseColor", color); // URP. Use "_Color" for built-in pipeline
+        tiles[x, y].SetPropertyBlock(block);
+    }
 }
