@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -9,8 +10,9 @@ using UnityEngine;
 
 public class ReqData : MonoBehaviour
 {
-    //Changes to match the format used in ShipReader
-    public List<Vector2Int> GetShips(List<List<List<int>>> list)
+    public byte[] img = Encoding.ASCII.GetBytes("Will be used to send an image later.");
+	//Changes to match the format used in ShipReader
+	public List<Vector2Int> GetShips(List<List<List<int>>> list)
     {
         List<Vector2Int> test = new();
         foreach (var i in list)
@@ -30,13 +32,19 @@ public class ReqData : MonoBehaviour
         return test;
     }
 
+    public void Tex2Byte(Texture2D tex)
+    {
+        img = tex.EncodeToJPG();
+        Test();
+    }
+
     //Runs when called, will disconnect when it recieves a message.
     //Server only needs to be online when this method is called.
 	public List<Vector2Int> Test()
     {
         try
         {
-            IPHostEntry server = Dns.GetHostEntry(Dns.GetHostName());
+            //IPHostEntry server = Dns.GetHostEntry(Dns.GetHostName());
             IPAddress addr = IPAddress.Parse("127.0.0.1"); //LocalHost IP
             IPEndPoint endPt = new IPEndPoint(addr, 5005);
 
@@ -47,8 +55,9 @@ public class ReqData : MonoBehaviour
                 client.Connect(endPt);
                 print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
 
-                byte[] msg = Encoding.ASCII.GetBytes("Will be used to send an image later.");
-                int byteSent = client.Send(msg);
+                print($"sending: {img}, with the size of {img.Length}");
+                client.Send(Encoding.ASCII.GetBytes(img.Length.ToString()));
+                client.Send(img);
 
                 byte[] recieved = new byte[1024];
 
