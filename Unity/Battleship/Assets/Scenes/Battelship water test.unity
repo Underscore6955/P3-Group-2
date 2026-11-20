@@ -445,7 +445,7 @@ GameObject:
   - component: {fileID: 397369583}
   - component: {fileID: 397369585}
   m_Layer: 0
-  m_Name: BoardState
+  m_Name: PlayerBoardState
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -465,7 +465,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   grid: {fileID: 1115518627}
   visual: {fileID: 1115518628}
-  testShips: []
 --- !u!4 &397369584
 Transform:
   m_ObjectHideFlags: 0
@@ -493,8 +492,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5c7d4e8675bc3442a6384f38ac03115, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  board: {fileID: 397369583}
-  grid: {fileID: 1115518627}
+  board: {fileID: 1371551359}
+  grid: {fileID: 1371551355}
   cam: {fileID: 1962650513}
 --- !u!1 &681459587
 GameObject:
@@ -720,7 +719,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 44c02ff6a3bac364a878eaf0373fce2f, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1042,20 +1041,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008bb880cec197d41aae7d534096c7cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipReader
-  grid: {fileID: 1115518627}
-  visual: {fileID: 1115518628}
+  side: 0
   board: {fileID: 397369583}
+  listenForUdp: 1
   port: 5005
   testShips:
-  - {x: 1, y: 1}
-  - {x: 1, y: 2}
-  - {x: 1, y: 3}
-  - {x: 5, y: 5}
-  - {x: 5, y: 6}
-  - {x: 6, y: 9}
-  - {x: 7, y: 9}
-  - {x: 8, y: 9}
-  - {x: 9, y: 9}
+  - {x: 0, y: 0}
+  - {x: 0, y: 1}
+  - {x: 0, y: 2}
+  - {x: 3, y: 3}
+  - {x: 4, y: 3}
+  - {x: 7, y: 7}
+  - {x: 8, y: 7}
+  - {x: 9, y: 7}
+  - {x: 4, y: 9}
 --- !u!114 &1115518630
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1277,9 +1276,9 @@ GameObject:
   - component: {fileID: 1371551354}
   - component: {fileID: 1371551353}
   - component: {fileID: 1371551352}
-  - component: {fileID: 1371551351}
-  - component: {fileID: 1371551350}
   - component: {fileID: 1371551357}
+  - component: {fileID: 1371551358}
+  - component: {fileID: 1371551359}
   m_Layer: 0
   m_Name: RadarGrid
   m_TagString: Untagged
@@ -1287,40 +1286,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1371551350
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371551349}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bcecdd70c7e76254691908957256342d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridBuoys
-  grid: {fileID: 1371551355}
-  waterRenderer: {fileID: 681459589}
-  cornerBuoyPrefab: {fileID: 4141260101994675528, guid: 325834bfc8fe3c44bb5a34b635da1383, type: 3}
-  rimBuoyPrefab: {fileID: 4141260101994675528, guid: 4f2b8e0053031c041836eb1a5c83eb92, type: 3}
-  heightOffset: 1.4
-  buoySize: 3
---- !u!114 &1371551351
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1371551349}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1abae5beb65e2da4e8be90f9ba7f81cb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  grid: {fileID: 1371551355}
-  heightOffset: 0.35
-  lineWidth: 0.5
-  color: {r: 0.00048764364, g: 0.20754719, b: 0, a: 1}
 --- !u!114 &1371551352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1349,10 +1314,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008bb880cec197d41aae7d534096c7cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipReader
-  grid: {fileID: 1371551355}
-  visual: {fileID: 1371551354}
-  board: {fileID: 397369583}
-  port: 5005
+  side: 1
+  board: {fileID: 1371551359}
+  listenForUdp: 1
+  port: 5006
   testShips:
   - {x: 1, y: 1}
   - {x: 1, y: 2}
@@ -1431,6 +1396,34 @@ MonoBehaviour:
   pointA: {fileID: 1350088967}
   pointB: {fileID: 396320441}
   moveDuration: 0.3
+--- !u!114 &1371551358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1371551349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2745abe0df9a9c54ab8a6ab1396eb368, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  radarVisual: {fileID: 1371551354}
+  revealEnemyShipsForTesting: 0
+--- !u!114 &1371551359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1371551349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b0f4d0799425be4cba93aa28cc042b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardState
+  grid: {fileID: 1371551355}
+  visual: {fileID: 1371551354}
 --- !u!1 &1404831994
 GameObject:
   m_ObjectHideFlags: 0
@@ -2301,7 +2294,7 @@ SceneRoots:
   - {fileID: 980849352}
   - {fileID: 1947139107}
   - {fileID: 1115518626}
+  - {fileID: 397369584}
   - {fileID: 1371551356}
   - {fileID: 1350088967}
   - {fileID: 396320441}
-  - {fileID: 397369584}

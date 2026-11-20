@@ -4,18 +4,22 @@ using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 
+public enum ShipSide { Player, Enemy }
+
 public class ShipReader : MonoBehaviour
 {
-    public BattleGrid grid;
-    public GridVisual visual;
+    public ShipSide side;
     public BoardState board;
-    // UDP-porten, hvor programmet modtager skibsdata.
-    //public int port = 5005;
 
-    [Header("Fake input for testing")]
+    /*[Header("Network input")]
+    [Tooltip("Enable this side's independent UDP input.")]
+    public bool listenForUdp = true;
+    public int port = 5005;*/
+
+    [Header("Ships for this side (testing)")]
     public List<Vector2Int> testShips;
 
-    public bool[,] shipCells;
+    //public bool[,] shipCells;
 
     /* UdpClient client;
     readonly Queue<string> incoming = new Queue<string>(); */
@@ -30,15 +34,21 @@ public class ShipReader : MonoBehaviour
 
 	void Start()
     {
-        shipCells = new bool[grid.width, grid.height];
-        if (board == null)
-            board = FindAnyObjectByType<BoardState>();
+        if (board == null || board.grid == null || board.visual == null)
+        {
+            Debug.LogError("Assign this ShipReader to its side's BoardState, with a grid and visual.", this);
+            enabled = false;
+            return;
+        }
 
 		if (testShips != null)
             SetShips(testShips);
 
-        /* client = new UdpClient(port);
-         * client.BeginReceive(OnReceive, null); */
+        /* if (listenForUdp)
+        {
+            client = new UdpClient(port);
+            client.BeginReceive(OnReceive, null);
+        }*/
     }
 
     /*void OnReceive(System.IAsyncResult ar)
@@ -72,17 +82,7 @@ public class ShipReader : MonoBehaviour
 
     public void SetShips(List<Vector2Int> cells)
     {
-        shipCells = new bool[grid.width, grid.height];
-        if (cells != null)
-        {
-            foreach (var c in cells)
-                if (grid.InBounds(c)) shipCells[c.x, c.y] = true;
-        }
-
-        if (visual != null)
-            visual.ShowShips(shipCells);
-        if (board != null)
-            board.SetShips(cells);
+        board.SetShips(cells);
     }
 
     [ContextMenu("Apply test ships")]
