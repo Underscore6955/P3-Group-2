@@ -1714,6 +1714,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 980849352}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1754193733
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1754193735}
+  - component: {fileID: 1754193734}
+  - component: {fileID: 1754193736}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1754193734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754193733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4acece85a6dfd124c9979987a260b3a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Spawnboats
+  grid: {fileID: 1115518627}
+  skibe:
+  - navn: Hangarskib
+    "st\xF8rrelse": 5
+    prefab: {fileID: 919132149155446097, guid: c9eacb24ec9d12f4396a10047e908f8f, type: 3}
+  - navn: Destroyer
+    "st\xF8rrelse": 4
+    prefab: {fileID: 0}
+  - navn: "Ub\xE5d"
+    "st\xF8rrelse": 3
+    prefab: {fileID: 0}
+  - navn: Fregat
+    "st\xF8rrelse": 3
+    prefab: {fileID: 0}
+  - navn: Jolle
+    "st\xF8rrelse": 2
+    prefab: {fileID: 0}
+--- !u!4 &1754193735
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754193733}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -49.03661, y: 44.52011, z: 215.53764}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1754193736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754193733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ad847492a6d3104382ca3f261837728, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnTest
+  spawner: {fileID: 1754193734}
 --- !u!1 &1786622890
 GameObject:
   m_ObjectHideFlags: 0
@@ -2298,3 +2373,4 @@ SceneRoots:
   - {fileID: 1371551356}
   - {fileID: 1350088967}
   - {fileID: 396320441}
+  - {fileID: 1754193735}
