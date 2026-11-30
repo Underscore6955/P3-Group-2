@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CRT
+  m_Shader: {fileID: 4800000, guid: d0825efbdfc55d648bf8ff547a63af28, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 8400000, guid: bfe495c57d0ef764b850ac7777b22886, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Aberration: 0.004
+    - _Brightness: 1.1
+    - _CrossStrength: 0.04
+    - _Curve: 0.041
+    - _Flicker: 0.03
+    - _Glow: 0.6
+    - _Mono: 0.6
+    - _Noise: 0.02
+    - _RingCount: 8
+    - _RingStrength: 0.15
+    - _RingWidth: 0.01
+    - _RollSpeed: 0.15
+    - _RollStrength: 0.12
+    - _ScanlineCount: 120
+    - _ScanlineStrength: 0.35
+    - _SweepSpeed: 0.69
+    - _SweepStrength: 0.15
+    - _SweepTrail: 17.1
+    - _Vignette: 1.75
+    - _Wobble: 0.001
+    m_Colors:
+    - _Pixels: {r: 255, g: 255, b: 0, a: 0}
+    - _SweepCenter: {r: 0.5, g: 0.5, b: 0, a: 0}
+    - _Tint: {r: 0.29999998, g: 1, b: 0.39999998, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
