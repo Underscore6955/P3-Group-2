@@ -7,7 +7,10 @@ public class GridBuoys : MonoBehaviour
     public GameObject cornerBuoyPrefab;      // optional, leave empty to use a red sphere
     public GameObject rimBuoyPrefab;         // optional, leave empty to use a yellow cylinder
     public float heightOffset = 0f;          // raise if the buoys sink into the waves
-    public float buoySize = 3f;
+    public Vector3 rimBuoySize = Vector3.one * 3f;
+    public Vector3 cornerBuoySize = Vector3.one * 5.4f;
+    public Vector3 rimBuoyRotation = Vector3.zero;
+    public Vector3 cornerBuoyRotation = new Vector3(180f, 180f, 90f);
 
     void Awake()
     {
@@ -56,15 +59,20 @@ public class GridBuoys : MonoBehaviour
 
     void Spawn(GameObject prefab, Vector3 pos, bool corner)
     {
+        Vector3 size = corner ? cornerBuoySize : rimBuoySize;
+        Vector3 rotation = corner ? cornerBuoyRotation : rimBuoyRotation;
         GameObject go;
         if (prefab != null)
         {
             go = Instantiate(prefab, pos, Quaternion.identity, transform);
-            go.transform.localScale = Vector3.one * buoySize * (corner ? 1.8f : 1f);
+            go.transform.localRotation = Quaternion.Euler(rotation);
+            go.transform.localScale = Vector3.Scale(go.transform.localScale, size);
 
             var rb = go.GetComponent<Rigidbody>();
             if (rb != null)
-                rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
+                rb.constraints = RigidbodyConstraints.FreezePositionX
+                               | RigidbodyConstraints.FreezePositionZ
+                               | RigidbodyConstraints.FreezeRotation;
 
             var buoyancy = go.GetComponent<WaterBuoyancy>();
             if (buoyancy != null)
@@ -77,12 +85,15 @@ public class GridBuoys : MonoBehaviour
             Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(transform);
             go.transform.position = pos;
-            go.transform.localScale = Vector3.one * buoySize * (corner ? 2.2f : 1f);
+            go.transform.localScale = size;
+            go.transform.localRotation = Quaternion.Euler(rotation);
 
             var rb = go.GetComponent<Rigidbody>();
             if (rb == null)
                 rb = go.AddComponent<Rigidbody>();
-            rb.constraints = RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
+            rb.constraints = RigidbodyConstraints.FreezePositionX
+                           | RigidbodyConstraints.FreezePositionZ
+                           | RigidbodyConstraints.FreezeRotation;
 
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", corner ? Color.red : Color.yellow); // URP

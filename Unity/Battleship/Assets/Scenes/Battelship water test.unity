@@ -640,7 +640,7 @@ GameObject:
   m_Layer: 0
   m_Name: Water
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -1139,10 +1139,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GridBuoys
   grid: {fileID: 1115518627}
   waterRenderer: {fileID: 681459589}
-  cornerBuoyPrefab: {fileID: 4141260101994675528, guid: 325834bfc8fe3c44bb5a34b635da1383, type: 3}
+  cornerBuoyPrefab: {fileID: 9178392142085205244, guid: 137fbc706e8378e4999781cb7cc4cc24, type: 3}
   rimBuoyPrefab: {fileID: 4141260101994675528, guid: 4f2b8e0053031c041836eb1a5c83eb92, type: 3}
   heightOffset: 1.4
-  buoySize: 3
+  rimBuoySize: {x: 3, y: 3, z: 3}
+  cornerBuoySize: {x: 3, y: 3, z: 3}
+  rimBuoyRotation: {x: 0, y: 0, z: 0}
+  cornerBuoyRotation: {x: 0, y: 0, z: 90}
 --- !u!1 &1195480594
 GameObject:
   m_ObjectHideFlags: 0
