@@ -5,6 +5,7 @@ public class TakePicture : MonoBehaviour
 {
     WebCamTexture webcam;
     public RawImage camView;
+	CanvasGroup canvas;
 
 	private void Awake()
 	{
@@ -13,12 +14,13 @@ public class TakePicture : MonoBehaviour
 		foreach (WebCamDevice i in WebCamTexture.devices)
 			print(i.name);
 		camView = GetComponent<RawImage>();
-		camView.enabled = false;
+		canvas = camView.GetComponent<CanvasGroup>();
+		canvas.alpha = 0;
 	}
 
 	public void TakePic()
 	{
-		if (webcam.isPlaying || camView.enabled)
+		if (webcam.isPlaying || canvas.alpha > 0.1)
 		{
 			Texture2D toSend = new Texture2D(webcam.width, webcam.height);
 
@@ -26,16 +28,21 @@ public class TakePicture : MonoBehaviour
 			toSend.Apply();
 			webcam.Stop();
 
-			FindAnyObjectByType<ReqData>().Tex2Byte(toSend);
+			foreach (ShipReader i in FindObjectsByType<ShipReader>())
+			{
+				ReqData j = i.GetComponent<ReqData>();
+				j.Tex2Byte(toSend);
+				i.SetShips(j.Test());
+			}
 
 			camView.texture = null;
-			camView.enabled = false;
+			canvas.alpha = 0;
 		}
 		else
 		{
 			camView.texture = webcam;
 			webcam.Play();
-			camView.enabled = true;
+			canvas.alpha = 1;
 		}
 	}
 }

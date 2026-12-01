@@ -2,11 +2,12 @@ import cv2
 import numpy
 import math
 
-input = [cv2.imread("battleShip.jpg"),cv2.imread("battleShip2.jpg"),cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
+input = [cv2.imread("battleShip.jpg"), cv2.imread("battleShip2.jpg"), cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
 class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        cv2.imwrite("test.jpg", image)
         finalImage = numpy.zeros((image.shape[0], image.shape[1])).astype(numpy.uint8)
         for i in range(len(thresholdRange)):
             print(finalImage.shape)
@@ -115,7 +116,7 @@ class GridAnalysis:
         print("Starting analysis...")
         output = input
         input = cv2.blur(input,(5,5))
-        input = ImageAdjusting().fastThreshold(input, [[121,130,80,135,150,200]])
+        input = ImageAdjusting().fastThreshold(input, [[121,137,80,135,150,200]])
         input = ImageAdjusting().convolute(input, 9)
         input = BlobAnalysis().opening(input, 30)
         points = 0
@@ -256,4 +257,6 @@ class GridAnalysis:
 if __name__ == '__main__':
     for i in range(3,len(input)):
         GridAnalysis().startAnalysis(input[i], i)
+
     cv2.waitKey(0)
+    cv2.destroyAllWindows()
