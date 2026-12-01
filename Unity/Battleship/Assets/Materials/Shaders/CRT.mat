@@ -50,7 +50,7 @@ Material:
     - _Vignette: 1.75
     - _Wobble: 0.001
     m_Colors:
-    - _Pixels: {r: 255, g: 255, b: 0, a: 0}
+    - _Pixels: {r: 256, g: 256, b: 0, a: 0}
     - _SweepCenter: {r: 0.5, g: 0.5, b: 0, a: 0}
     - _Tint: {r: 0.29999998, g: 1, b: 0.39999998, a: 1}
   m_BuildTextureStacks: []
