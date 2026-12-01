@@ -4,6 +4,8 @@ public enum CellState { Unknown, Miss, Hit }
 
 public class GridVisual : MonoBehaviour
 {
+    const string CullProperty = "_Cull";
+
     public BattleGrid grid;          // the script from before
     public GameObject tilePrefab;    // a Quad (see below)
     public float heightOffset = 0.3f; // set this above your wave height
@@ -15,12 +17,32 @@ public class GridVisual : MonoBehaviour
 
     Renderer[,] tiles;
     MaterialPropertyBlock block;
+    Material tileMaterial;
     bool[,] ships;
     CellState[,] states;
     bool showShips = true;
 
     void Start()
     {
+        var prefabRenderer = tilePrefab.GetComponent<Renderer>();
+        if (prefabRenderer == null || prefabRenderer.sharedMaterial == null)
+        {
+            Debug.LogError("The grid tile prefab needs a Renderer with a material.", this);
+            return;
+        }
+
+        tileMaterial = new Material(prefabRenderer.sharedMaterial);
+        if (!tileMaterial.HasProperty(CullProperty))
+        {
+            Debug.LogError("The grid tile shader does not support double-sided rendering.", this);
+            Destroy(tileMaterial);
+            tileMaterial = null;
+        }
+        else
+        {
+            tileMaterial.SetFloat(CullProperty, (float)UnityEngine.Rendering.CullMode.Off);
+        }
+
         block = new MaterialPropertyBlock();
         tiles = new Renderer[grid.width, grid.height];
         states = new CellState[grid.width, grid.height];
@@ -34,8 +56,16 @@ public class GridVisual : MonoBehaviour
             var tile = Instantiate(tilePrefab, pos, Quaternion.Euler(90, 0, 0), transform);
             tile.transform.localScale = new Vector3(grid.cellSize * 0.95f, grid.cellSize * 0.95f, 1);
             tiles[x, y] = tile.GetComponent<Renderer>();
+            if (tileMaterial != null)
+                tiles[x, y].sharedMaterial = tileMaterial;
             SetState(x, y, CellState.Unknown);
         }
+    }
+
+    void OnDestroy()
+    {
+        if (tileMaterial != null)
+            Destroy(tileMaterial);
     }
 
     public void SetState(int x, int y, CellState state)
