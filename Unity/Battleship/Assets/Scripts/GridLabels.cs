@@ -3,10 +3,14 @@ using UnityEngine;
 
 public class GridLabels : MonoBehaviour
 {
+    const string CullModeProperty = "_CullMode";
+
     public BattleGrid grid;
     public float heightOffset = 0.3f;
     public float rotationY = 0f;     // set to 180 if the text looks upside down
     public Color color = Color.white;
+
+    Material labelMaterial;
 
     void Start()
     {
@@ -34,5 +38,33 @@ public class GridLabels : MonoBehaviour
         tmp.fontSize = size;
         tmp.color = color;
         tmp.alignment = TextAlignmentOptions.Center;
+        tmp.ForceMeshUpdate();
+
+        var textRenderer = go.GetComponent<MeshRenderer>();
+        var textBounds = tmp.mesh.bounds;
+        textBounds.Expand(grid.cellSize * 2f);
+        textRenderer.localBounds = textBounds;
+
+        if (labelMaterial == null)
+        {
+            labelMaterial = new Material(tmp.fontSharedMaterial);
+            if (!labelMaterial.HasProperty(CullModeProperty))
+            {
+                Debug.LogError("The TextMeshPro shader does not support double-sided rendering.", this);
+                Destroy(labelMaterial);
+                labelMaterial = null;
+                return;
+            }
+
+            labelMaterial.SetFloat(CullModeProperty, (float)UnityEngine.Rendering.CullMode.Off);
+        }
+
+        tmp.fontSharedMaterial = labelMaterial;
+    }
+
+    void OnDestroy()
+    {
+        if (labelMaterial != null)
+            Destroy(labelMaterial);
     }
 }
