@@ -30,13 +30,17 @@ while True:
     if size > 40:
         nparr = np.frombuffer(raw, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        cv2.imwrite("battleshipWebcam.jpg", img)
         FindGrid.input = img
         try:
             FindGrid.GridAnalysis().startAnalysis(img, 3)
         except:
             print("Could not detect points.")
         cv2.imshow("meow", img)
-        cv2.waitKey(0)
+        cv2.destroyAllWindows()
+        testData = [[[3,1],[3,3]],
+                    [[4,5],[4,6]],
+                    [[6,2],[9,2]]]
     else:
         print(str(raw, "utf-8"))
 
