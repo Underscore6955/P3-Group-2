@@ -1,6 +1,7 @@
 import cv2
 import numpy
 import math
+import shapely
 
 input = [cv2.imread("battleShip.jpg"), cv2.imread("battleShip2.jpg"), cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
 class ImageAdjusting:
@@ -125,21 +126,19 @@ class GridAnalysis:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
-            cv2.namedWindow(f'output {num} iteration {iters}', cv2.WINDOW_NORMAL)
             cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
             (grid, downVector, rightVector) = self.analyseImage(input)
             points = len(grid)
             iters+=1
-        cv2.namedWindow(f'output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
         output = self.drawLines(output, grid, downVector, rightVector)
         grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
-        cv2.namedWindow(f'Output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
         print("Finished")
+        return grid
     def analyseImage(self, image):
         analysis = BlobAnalysis().findBlobs(image)
         rawGrid = GridPoints().findGridPoints(analysis)
@@ -232,7 +231,7 @@ class GridAnalysis:
                 else:
                     comparePoint = (newGrid[i][j-1][0] + rightVector[0], newGrid[i][j-1][1] + rightVector[1])
                 for point in grid:
-                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,90):
+                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,45):
                         newGrid[i][j] = (point[0][0], point[0][1])
                         break
                 if newGrid[i][j] == None:
@@ -252,11 +251,40 @@ class GridAnalysis:
     def comparePoints(self, origin, comparePoint, allowance):
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
 
-#The code only automatically runs if the script was run directly, and not called by another script.
+class PlayAnalysis:
+    def newShot(self, img, history):
+        img = self.findShots(img)
+        diff = numpy.ravel(numpy.subtract(img, history))
+        one = numpy.where(diff == 1)[0]
+        if len(one) != 1:
+            return False
+        return numpy.array((one[0] / 10, one[0] % 10)).astype(numpy.int8)
+    def findShots(self, img):
+        grid = GridAnalysis().startAnalysis(img.copy(), 0)
+        img = cv2.dilate(ImageAdjusting().fastThreshold(img,[[20,40,230,255,200,250]]),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(20,20)))
+        points = []
+        analysis = BlobAnalysis().findBlobs(img)
+        for i in range(len(analysis[3])):
+            point = analysis[3][i]
+            if shapely.contains(shapely.Polygon([grid[0][0],grid[0][9],grid[9][9],grid[9][0]]),shapely.Point(point)) and 100 < analysis[2][i, cv2.CC_STAT_AREA] < 100000:
+                points.append(point)
+                cv2.circle(img,(int(point[0]),int(point[1])),10,(0,0,255),10)
+        closest = (0,0)
+        toReturn = numpy.zeros((10,10)).astype(numpy.int8)
+        for point in points:
+            for i in range(10):
+                for j in range(10):
+                    closest = (i,j) if math.dist(grid[i][j],point) < math.dist(grid[closest[0]][closest[1]],point) else closest
+            toReturn[closest[0]][closest[1]] = 1
+        return toReturn
+history = numpy.zeros((10,10))
+shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
+
+#Makes the code below run only if the script was run directly, and not called by another script.
 #Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
 if __name__ == '__main__':
-    for i in range(3,len(input)):
-        GridAnalysis().startAnalysis(input[i], i)
-
+    for i in range(len(shots)):
+        shot = (PlayAnalysis().newShot(shots[i],history))
+        history[shot[0]][shot[1]] = 1
+        print (shot)
     cv2.waitKey(0)
-    cv2.destroyAllWindows()
