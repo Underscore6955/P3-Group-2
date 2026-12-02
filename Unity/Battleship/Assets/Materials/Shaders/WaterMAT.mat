@@ -20,7 +20,7 @@ Material:
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
-  m_LockedProperties: 
+  m_LockedProperties: _Specular_Density _Wave_Amplitude
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -111,13 +111,13 @@ Material:
     - _Smoothness: 0.5
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
-    - _Specular_Density: 142.2
-    - _Specular_Speed: 1.09
-    - _Specular_Thickness: 11.23
+    - _Specular_Density: 74.3
+    - _Specular_Speed: 0.59
+    - _Specular_Thickness: 9.6
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
-    - _Water_Depth: 0.04
+    - _Water_Depth: 0.08
     - _Wave_Amplitude: 1.23
     - _Wave_Frequency: 0.08
     - _Wave_Speed: 0.79
@@ -129,9 +129,9 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Deep_Color: {r: 0.1938127, g: 0.52176183, b: 0.6301887, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _Shallow_Color: {r: 0.4554859, g: 0.93207544, b: 0.8240946, a: 1}
+    - _Shallow_Color: {r: 0.4491919, g: 0.7118127, b: 0.79622644, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _Specular_Color: {r: 0.7396582, g: 0.9006849, b: 0.9924528, a: 1}
+    - _Specular_Color: {r: 0.4062442, g: 0.49304602, b: 0.5396226, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &2087312462762051334
