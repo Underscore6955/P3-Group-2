@@ -201,13 +201,9 @@ public class WaterBuoyancy : MonoBehaviour
     {
         float depth = surfaceY - pointPosition.y;
         Vector3 pointVelocity = currentBody != null ? currentBody.GetPointVelocity(pointPosition) : Vector3.zero;
-        Transform waterTransform = waterRenderer.transform;
-        Vector3 localPoint = waterTransform.InverseTransformPoint(pointPosition);
-        Vector3 basePosition = waterTransform.TransformPoint(new Vector3(localPoint.x, 0f, localPoint.z));
-        float wavePhase = (basePosition.x + basePosition.z) * waveFrequency - Time.time * waveSpeed;
-        float verticalScale = waterTransform.TransformVector(Vector3.up).y;
-        float surfaceVelocity = verticalScale * waveAmplitude * Mathf.Cos(wavePhase) *
-            (waveFrequency * (pointVelocity.x + pointVelocity.z) - waveSpeed);
+        float wavePhase = GetWavePhase(pointPosition, waveFrequency, waveSpeed);
+        float surfaceVelocity = waveAmplitude * Mathf.Cos(wavePhase) *
+            (waveFrequency * (pointVelocity.x + pointVelocity.z) + waveSpeed);
         float relativeVerticalVelocity = pointVelocity.y - surfaceVelocity;
         float dampingWeight = depth >= 0f || surfaceDampingDistance <= 0f
             ? 1f
@@ -223,9 +219,13 @@ public class WaterBuoyancy : MonoBehaviour
         Transform waterTransform = waterRenderer.transform;
         Vector3 localPosition = waterTransform.InverseTransformPoint(worldPosition);
         Vector3 basePosition = waterTransform.TransformPoint(new Vector3(localPosition.x, 0f, localPosition.z));
-        float waveOffset = waveAmplitude *
-            Mathf.Sin((basePosition.x + basePosition.z) * waveFrequency - Time.time * waveSpeed);
+        float waveOffset = waveAmplitude * Mathf.Sin(GetWavePhase(worldPosition, waveFrequency, waveSpeed));
 
-        return waterTransform.TransformPoint(new Vector3(localPosition.x, waveOffset, localPosition.z)).y;
+        return basePosition.y + waveOffset;
+    }
+
+    float GetWavePhase(Vector3 worldPosition, float waveFrequency, float waveSpeed)
+    {
+        return (worldPosition.x + worldPosition.z) * waveFrequency + Time.time * waveSpeed;
     }
 }
