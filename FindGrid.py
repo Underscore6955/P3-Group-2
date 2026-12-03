@@ -309,15 +309,18 @@ class StartAnalysis:
                     maxCoord = (i, j) if maxCoord == None or numpy.sum(maxCoord) < i + j else maxCoord
                     minCoord = (i, j) if minCoord == None or numpy.sum(minCoord) > i + j else minCoord
         print(f'{GridAnalysis().coordConv(minCoord)}, {GridAnalysis().coordConv(maxCoord)}')
-(boats, grid) = StartAnalysis().findBoats(cv2.imread("boatTest.jpg"))
-for boat in boats:
-    StartAnalysis().boatCoords(boat, grid)
-history = numpy.zeros((10,10))
+        return f'{GridAnalysis().coordConv(minCoord)}, {GridAnalysis().coordConv(maxCoord)}'
+    def startAnalysis(self, img):
+        (boats, grid) = StartAnalysis().findBoats(img)
+        for boat in boats:
+            StartAnalysis().boatCoords(boat, grid)[0]
+
 shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
 
 #Makes the code below run only if the script was run directly, and not called by another script.
 #Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
 if __name__ == '__main__':
+    history = None
     for i in range(len(shots)):
         shot = (PlayAnalysis().newShot(shots[i],history))
         history[shot[0]][shot[1]] = 1

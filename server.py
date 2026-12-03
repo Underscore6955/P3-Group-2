@@ -40,6 +40,8 @@ s.listen()
 
 def acceptedClient(c, addr):
     print("Connected with: ", addr)
+    boatTime = True
+    history = np.zeros(10,10)
     while True:
         size = int(c.recv(64))
         c.send(bytes("Recieved", "utf-8"))
@@ -50,14 +52,12 @@ def acceptedClient(c, addr):
             nparr = np.frombuffer(raw, np.uint8)
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
             cv2.imwrite("battleshipWebcam.jpg", img)
-            FindGrid.input = img
-            '''try:
-                FindGrid.GridAnalysis().startAnalysis(img, 3)
-            except:
-                print("Could not detect points.")
-            #cv2.imshow("meow", img)
-            cv2.destroyAllWindows()'''
-
+            if boatTime:
+                toSend = FindGrid.StartAnalysis.startAnalysis(img) 
+            else: 
+                toSend = FindGrid.PlayAnalysis.newShot(img,history)
+                history[toSend[0]][toSend[1]] = 1
+            '''
             raw = c.recv(120)
             data = eval(bytes.decode(raw))
             print(data)
@@ -71,6 +71,7 @@ def acceptedClient(c, addr):
                 c.send(bytes(json.dumps(pData), "utf-8"))
                 print("sending: ", pData)
                 break
+            '''
         else:
             print(str(raw, "utf-8"))
             c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
