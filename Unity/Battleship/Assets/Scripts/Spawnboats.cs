@@ -7,7 +7,7 @@ public class ShipType
     public string navn;
     public int størrelse;
     public GameObject prefab;
-    public static bool isSubSpawned = false;
+
 }
 
 public class Spawnboats : MonoBehaviour
@@ -79,10 +79,7 @@ public class Spawnboats : MonoBehaviour
             minY = Mathf.Min(minY, cell.y);
             maxY = Mathf.Max(maxY, cell.y);
         }
-        if (isSubSpawned == true)
-        {
-            
-        }
+
         if (sameRow && maxX - minX + 1 == skib.størrelse)
             return SpawnBaad(skib, minX, firstCell.y, true);
 
