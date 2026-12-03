@@ -7,6 +7,7 @@ public class ShipType
     public string navn;
     public int størrelse;
     public GameObject prefab;
+    public static bool isSubSpawned = false;
 }
 
 public class Spawnboats : MonoBehaviour
@@ -27,21 +28,19 @@ public class Spawnboats : MonoBehaviour
     {
         if (grid == null)
         {
-            Debug.LogError("Træk dit BattleGrid ind i Spawnboats.", this);
             enabled = false;
             return;
         }
+
         optaget = new bool[grid.width, grid.height];
     }
 
-    // Spawn en båd via dens index i listen
     public GameObject SpawnBaad(int index)
     {
         if (index < 0 || index >= skibe.Count) return null;
         return SpawnBaad(skibe[index]);
     }
 
-    // Spawn en båd via navn, fx SpawnBaad("Ubåd")
     public GameObject SpawnBaad(string navn)
     {
         ShipType skib = skibe.Find(s => s.navn == navn);
@@ -52,24 +51,13 @@ public class Spawnboats : MonoBehaviour
     {
         ShipType skib = skibe.Find(s => s.navn == navn);
         if (skib == null)
-        {
-            Debug.LogError($"Fandt ikke bådtypen '{navn}'.", this);
             return null;
-        }
 
         if (skib.prefab == null)
-        {
-            Debug.LogError($"Båden {skib.navn} mangler en prefab.", this);
             return null;
-        }
 
         if (celler == null || celler.Count != skib.størrelse)
-        {
-            Debug.LogWarning(
-                $"{skib.navn} kræver {skib.størrelse} celler, men fik {celler?.Count ?? 0}.",
-                this);
             return null;
-        }
 
         Vector2Int firstCell = celler[0];
         int minX = firstCell.x;
@@ -78,15 +66,11 @@ public class Spawnboats : MonoBehaviour
         int maxY = firstCell.y;
         bool sameRow = true;
         bool sameColumn = true;
-        HashSet<Vector2Int> uniqueCells = new HashSet<Vector2Int>();
 
         foreach (Vector2Int cell in celler)
         {
-            if (!grid.InBounds(cell) || !uniqueCells.Add(cell))
-            {
-                Debug.LogWarning("Bådens celler skal være unikke og inden for gridet.", this);
+            if (!grid.InBounds(cell))
                 return null;
-            }
 
             sameRow &= cell.y == firstCell.y;
             sameColumn &= cell.x == firstCell.x;
@@ -95,16 +79,15 @@ public class Spawnboats : MonoBehaviour
             minY = Mathf.Min(minY, cell.y);
             maxY = Mathf.Max(maxY, cell.y);
         }
-
+        if (isSubSpawned == true)
+        {
+            
+        }
         if (sameRow && maxX - minX + 1 == skib.størrelse)
             return SpawnBaad(skib, minX, firstCell.y, true);
 
         if (sameColumn && maxY - minY + 1 == skib.størrelse)
             return SpawnBaad(skib, firstCell.x, minY, false);
-
-        Debug.LogWarning(
-            $"Cellerne for {skib.navn} skal ligge sammenhængende på én række eller kolonne.",
-            this);
         return null;
     }
 
@@ -112,19 +95,13 @@ public class Spawnboats : MonoBehaviour
     {
         List<GameObject> spawnedBoats = new List<GameObject>();
         if (cells == null || cells.Count == 0)
-        {
-            Debug.LogWarning("Der er ingen skibsceller at spawne fra.", this);
             return spawnedBoats;
-        }
 
         HashSet<Vector2Int> allCells = new HashSet<Vector2Int>();
         foreach (Vector2Int cell in cells)
         {
             if (!grid.InBounds(cell) || !allCells.Add(cell))
-            {
-                Debug.LogWarning("Skibscellerne skal være unikke og inden for gridet.", this);
                 return spawnedBoats;
-            }
         }
 
         List<List<Vector2Int>> groups = FindCellGroups(cells, allCells);
@@ -140,32 +117,15 @@ public class Spawnboats : MonoBehaviour
                 ShipType withoutPrefab = availableShips.Find(
                     s => s != null && s.størrelse == group.Count);
                 if (withoutPrefab != null)
-                {
-                    Debug.LogError($"Båden {withoutPrefab.navn} mangler en prefab.", this);
                     availableShips.Remove(withoutPrefab);
-                }
-                else
-                {
-                    Debug.LogWarning(
-                        $"Ingen ledig bådtype passer til en gruppe på {group.Count} celler.",
-                        this);
-                }
                 continue;
             }
 
             if (!TryGetStraightPlacement(group, out int startX, out int startY, out bool horizontal))
-            {
-                Debug.LogWarning(
-                    $"Gruppen på {group.Count} celler skal være en ubrudt række eller kolonne.",
-                    this);
                 continue;
-            }
 
             if (!KanPlaceres(startX, startY, ship.størrelse, horizontal))
-            {
-                Debug.LogWarning($"Der er allerede en båd på nogle af {ship.navn}s celler.", this);
                 continue;
-            }
 
             plans.Add(new BoatSpawnPlan(ship, startX, startY, horizontal));
             availableShips.Remove(ship);
@@ -294,10 +254,7 @@ public class Spawnboats : MonoBehaviour
     public GameObject SpawnBaad(ShipType skib)
     {
         if (skib == null || skib.prefab == null)
-        {
-            Debug.LogError("Båden mangler en prefab.", this);
             return null;
-        }
 
         for (int forsøg = 0; forsøg < 100; forsøg++)
         {
@@ -313,7 +270,6 @@ public class Spawnboats : MonoBehaviour
                 return Placer(skib, x, y, vandret);
         }
 
-        Debug.LogWarning($"Kunne ikke placere {skib.navn}.", this);
         return null;
     }
 
@@ -362,11 +318,7 @@ public class Spawnboats : MonoBehaviour
         Renderer[] synligeDele = instans.GetComponentsInChildren<Renderer>();
         float desiredLength = skib.størrelse * grid.cellSize;
         bool lengthAlongX = true;
-        if (synligeDele.Length == 0)
-        {
-            Debug.LogWarning($"Prefab'en for {skib.navn} har ingen Renderer og kan ikke skaleres.", instans);
-        }
-        else
+        if (synligeDele.Length > 0)
         {
             float lengthX = FindLengthAlongAxis(synligeDele, Vector3.right);
             float lengthZ = FindLengthAlongAxis(synligeDele, Vector3.forward);
@@ -385,10 +337,6 @@ public class Spawnboats : MonoBehaviour
 
                 instans.transform.rotation =
                     Quaternion.FromToRotation(localLengthAxis, retning.normalized);
-            }
-            else
-            {
-                Debug.LogWarning($"Kunne ikke måle længden på prefab'en for {skib.navn}.", instans);
             }
         }
 
