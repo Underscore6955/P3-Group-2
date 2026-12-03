@@ -1,6 +1,7 @@
 import cv2
 import numpy
 import math
+import shapely
 
 input = [cv2.imread("battleShip.jpg"),cv2.imread("battleShip2.jpg"),cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
 class ImageAdjusting:
@@ -115,30 +116,28 @@ class GridAnalysis:
         print("Starting analysis...")
         output = input
         input = cv2.blur(input,(5,5))
-        input = ImageAdjusting().fastThreshold(input, [[121,130,80,135,150,200]])
+        input = ImageAdjusting().fastThreshold(input, [[121,140,75,135,150,200]])
         input = ImageAdjusting().convolute(input, 9)
         input = BlobAnalysis().opening(input, 30)
         points = 0
         iters = 0
-        while points < 85 and iters < 8:
+        while points < 85 and iters < 1:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
-            cv2.namedWindow(f'output {num} iteration {iters}', cv2.WINDOW_NORMAL)
             cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
             (grid, downVector, rightVector) = self.analyseImage(input)
             points = len(grid)
             iters+=1
-        cv2.namedWindow(f'output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
         output = self.drawLines(output, grid, downVector, rightVector)
         grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
-        cv2.namedWindow(f'Output {num}', cv2.WINDOW_NORMAL)
         cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
         print("Finished")
+        return grid
     def analyseImage(self, image):
         analysis = BlobAnalysis().findBlobs(image)
         rawGrid = GridPoints().findGridPoints(analysis)
@@ -182,7 +181,7 @@ class GridAnalysis:
         print("Finding top left corner...")
         curMin = None
         for point in range(0, len(grid)):
-            curMin = point if curMin == None or grid[point][0][0] - grid[point][0][1] < grid[curMin][0][0] - grid[curMin][0][1] else curMin
+            curMin = point if curMin == None or grid[point][0][0] + grid[point][0][1] < grid[curMin][0][0] + grid[curMin][0][1] else curMin
         return (grid[curMin][0][0]- 20,grid[curMin][0][1])
     def eliminateOutsideGrid(self,grid, downVector, rightVector):
         outputGrid = []
@@ -214,24 +213,25 @@ class GridAnalysis:
         if self.comparePoints((findPoint[0][0] + dir[j][0],findPoint[0][1] + dir[j][1]),comparePoint[0],40):
             return comparePoint
         return None
-    def calcRemains(self, grid, a10,downVector, rightVector):
+    def calcRemains(self, grid, a1,downVector, rightVector):
         newGrid = []
         for i in range(10):
             newGrid.append([])
             for j in range(10):
                 newGrid[i].append(None)
-        newGrid[9][0] = a10
+        print(a1)
+        newGrid[0][0] = a1
         comparePoint = None
-        for i in range(9,-1,-1):
+        for i in range(10):
             for j in range(10):
                 if newGrid[i][j] != None:
                     continue
                 if j == 0:
-                    comparePoint = (newGrid[i+1][0][0] - downVector[0], newGrid[i+1][0][1] - downVector[1])
+                    comparePoint = (newGrid[i-1][j][0] + rightVector[0], newGrid[i-1][j][1] + rightVector[1])
                 else:
-                    comparePoint = (newGrid[i][j-1][0] + rightVector[0], newGrid[i][j-1][1] + rightVector[1])
+                    comparePoint = (newGrid[i][j-1][0] + downVector[0], newGrid[i][j-1][1] + downVector[1])
                 for point in grid:
-                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,90):
+                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,45):
                         newGrid[i][j] = (point[0][0], point[0][1])
                         break
                 if newGrid[i][j] == None:
@@ -241,8 +241,10 @@ class GridAnalysis:
         print("Writing coordinates...")
         for i in range(0, len(grid)):
             for j in range(0, len(grid[i])):
-                cv2.putText(image, (chr(i + 97) + str(j + 1)).upper(), (int(grid[i][j][0]-15), int(grid[i][j][1])), cv2.FONT_HERSHEY_COMPLEX, 2,(0,255,255),2)
+                cv2.putText(image, self.coordConv((i,j)), (int(grid[i][j][0]-15), int(grid[i][j][1])), cv2.FONT_HERSHEY_COMPLEX, 2,(0,255,255),2)
         return image
+    def coordConv(self, coord):
+        return (chr(coord[1] + 97) + str(coord[0] + 1)).upper()
     def putDots(self, grid, image):
         for line in grid:
             for point in line:
@@ -250,8 +252,68 @@ class GridAnalysis:
         return image
     def comparePoints(self, origin, comparePoint, allowance):
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
-
-
-for i in range(3,len(input)):
-    GridAnalysis().startAnalysis(input[i], i)
+class PlayAnalysis:
+    def newShot(self, img, history):
+        img = self.findShots(img)
+        diff = numpy.ravel(numpy.subtract(img, history))
+        one = numpy.where(diff == 1)[0]
+        if len(one) != 1:
+            return False
+        return numpy.array((one[0] / 10, one[0] % 10)).astype(numpy.int8)
+    def findShots(self, img):
+        grid = GridAnalysis().startAnalysis(img.copy(), 0)
+        img = cv2.dilate(ImageAdjusting().fastThreshold(img,[[20,40,230,255,200,250]]),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(20,20)))
+        points = []
+        analysis = BlobAnalysis().findBlobs(img)
+        for i in range(len(analysis[3])):
+            point = analysis[3][i]
+            if shapely.contains(shapely.Polygon([grid[0][0],grid[0][9],grid[9][9],grid[9][0]]),shapely.Point(point)) and 100 < analysis[2][i, cv2.CC_STAT_AREA] < 100000:
+                points.append(point)
+                cv2.circle(img,(int(point[0]),int(point[1])),10,(0,0,255),10)
+        closest = (0,0)
+        toReturn = numpy.zeros((10,10)).astype(numpy.int8)
+        for point in points:
+            for i in range(10):
+                for j in range(10):
+                    closest = (i,j) if math.dist(grid[i][j],point) < math.dist(grid[closest[0]][closest[1]],point) else closest
+            toReturn[closest[0]][closest[1]] = 1
+        return toReturn
+class StartAnalysis:
+    def findBoats(self, img):
+        grid = GridAnalysis().startAnalysis(img.copy(), 0)
+        img = ImageAdjusting().fastThreshold(img,[[180,255,12,40,170,250],[0,30,12,40,170,250]])
+        img = cv2.dilate(img,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+        (totalLabels, label_ids, values, centroid) = BlobAnalysis().findBlobs(img)
+        polygon = shapely.affinity.scale(shapely.Polygon([grid[0][0],grid[0][9],grid[9][9],grid[9][0]]),xfact=1.1,yfact=1.1)
+        boats = []
+        for i in range(len(centroid)):
+            if 100 < values[i, cv2.CC_STAT_AREA] < 50000:
+                if shapely.contains(polygon,shapely.Point(centroid[i])):
+                    x = values[i, cv2.CC_STAT_LEFT]
+                    y = values[i, cv2.CC_STAT_TOP]
+                    w = values[i, cv2.CC_STAT_WIDTH]
+                    h = values[i, cv2.CC_STAT_HEIGHT]
+                    component_mask = (label_ids[y:y+h, x:x+w] == i).astype(numpy.uint8)
+                    edges = max(cv2.findContours(component_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0], key=cv2.contourArea)
+                    corners = cv2.boxPoints(cv2.minAreaRect(edges)) + numpy.array([x, y], dtype=numpy.float32)
+                    boats.append((corners))
+        return (boats, grid)
+    def boatCoords(self, boat, grid):
+        maxCoord = None
+        minCoord = None
+        for i in range(10):
+            for j in range(10):
+                if shapely.contains(shapely.Polygon([boat[0],boat[1],boat[2],boat[3]]),shapely.Point(grid[i][j])):
+                    maxCoord = (i, j) if maxCoord == None or numpy.sum(maxCoord) < i + j else maxCoord
+                    minCoord = (i, j) if minCoord == None or numpy.sum(minCoord) > i + j else minCoord
+        print(f'{GridAnalysis().coordConv(minCoord)}, {GridAnalysis().coordConv(maxCoord)}')
+(boats, grid) = StartAnalysis().findBoats(cv2.imread("boatTest.jpg"))
+for boat in boats:
+    StartAnalysis().boatCoords(boat, grid)
+history = numpy.zeros((10,10))
+shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
+for i in range(len(shots)):
+    shot = (PlayAnalysis().newShot(shots[i],history))
+    history[shot[0]][shot[1]] = 1
+    print (shot)
 cv2.waitKey(0)
