@@ -845,7 +845,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
 --- !u!1001 &693293196
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1065,9 +1064,6 @@ PrefabInstance:
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f92138c04223b0f488278a2483a539ee, type: 3}
 --- !u!1 &868225843
-=======
---- !u!1 &828893326
->>>>>>> Naya
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1374,7 +1370,6 @@ Transform:
   m_LocalScale: {x: 8.176162, y: 8.176162, z: 8.176162}
   m_ConstrainProportionsScale: 0
   m_Children:
-<<<<<<< HEAD
   - {fileID: 137758758}
   - {fileID: 1432075352}
   - {fileID: 499828823}
@@ -1410,16 +1405,6 @@ Transform:
   - {fileID: 1237642357}
   - {fileID: 2000907509}
   - {fileID: 736677447}
-=======
-  - {fileID: 1786622891}
-  - {fileID: 1404831995}
-  - {fileID: 262680607}
-  - {fileID: 169476719}
-  - {fileID: 79149551}
-  - {fileID: 1741119985}
-  - {fileID: 282242216}
-  - {fileID: 828893327}
->>>>>>> Naya
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &983953011
@@ -2432,7 +2417,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1249837449}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-<<<<<<< HEAD
 --- !u!65 &1492909307
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3099,9 +3083,6 @@ Transform:
   m_PrefabInstance: {fileID: 1827697513}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1871091780
-=======
---- !u!1 &1579819563
->>>>>>> Naya
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
