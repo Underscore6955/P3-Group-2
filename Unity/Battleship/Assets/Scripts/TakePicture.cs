@@ -31,8 +31,7 @@ public class TakePicture : MonoBehaviour
 			foreach (ShipReader i in FindObjectsByType<ShipReader>())
 			{
 				ReqData j = i.GetComponent<ReqData>();
-				j.Tex2Byte(toSend);
-				i.SetShips(j.Test());
+				j.Tex2Byte(toSend, i.testShips);
 			}
 
 			camView.texture = null;
