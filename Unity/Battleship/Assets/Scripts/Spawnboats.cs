@@ -449,4 +449,14 @@ public class Spawnboats : MonoBehaviour
 
         return max - min;
     }
+
+    //For board clearing, unnecessary in final build
+    public void ResetBoats()
+    {
+		optaget = new bool[grid.width, grid.height];
+        foreach (Rigidbody i in GetComponentsInChildren<Rigidbody>())
+        {
+            Destroy(i.gameObject);
+        }
+	} 
 }
