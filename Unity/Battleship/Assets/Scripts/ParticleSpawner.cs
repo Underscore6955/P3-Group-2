@@ -1,16 +1,30 @@
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class ParticleSpawner : MonoBehaviour
 {
     [SerializeField] ParticleSystem missEffectPrefab;
     [SerializeField] ParticleSystem fireEffectPrefab;
     [SerializeField] ParticleSystem smokeEffectPrefab;
+    [SerializeField] AudioClip splashSound;
     [SerializeField] float heightOffset = 0.3f;
+    [SerializeField, Range(0f, 1f)] float splashVolume = 1f;
+
+    AudioSource splashAudioSource;
+
+    void Awake()
+    {
+        splashAudioSource = GetComponent<AudioSource>();
+        splashAudioSource.playOnAwake = false;
+        splashAudioSource.spatialBlend = 0f;
+    }
 
     public void SpawnMiss(Vector3 position)
     {
         SpawnEffect(missEffectPrefab, position, false, "Miss effect");
+
+        splashAudioSource.PlayOneShot(splashSound, splashVolume);
     }
 
     public void SpawnHit(Vector3 position)
