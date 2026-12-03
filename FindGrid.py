@@ -3,11 +3,12 @@ import numpy
 import math
 import shapely
 
-input = [cv2.imread("battleShip.jpg"),cv2.imread("battleShip2.jpg"),cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
+input = [cv2.imread("battleShip.jpg"), cv2.imread("battleShip2.jpg"), cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
 class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        cv2.imwrite("test.jpg", image)
         finalImage = numpy.zeros((image.shape[0], image.shape[1])).astype(numpy.uint8)
         for i in range(len(thresholdRange)):
             print(finalImage.shape)
@@ -252,6 +253,7 @@ class GridAnalysis:
         return image
     def comparePoints(self, origin, comparePoint, allowance):
         return comparePoint[0] - allowance < origin[0] < comparePoint[0] + allowance and comparePoint[1] - allowance < origin[1] < comparePoint[1] + allowance
+
 class PlayAnalysis:
     def newShot(self, img, history):
         img = self.findShots(img)
@@ -312,8 +314,12 @@ for boat in boats:
     StartAnalysis().boatCoords(boat, grid)
 history = numpy.zeros((10,10))
 shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
-for i in range(len(shots)):
-    shot = (PlayAnalysis().newShot(shots[i],history))
-    history[shot[0]][shot[1]] = 1
-    print (shot)
-cv2.waitKey(0)
+
+#Makes the code below run only if the script was run directly, and not called by another script.
+#Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
+if __name__ == '__main__':
+    for i in range(len(shots)):
+        shot = (PlayAnalysis().newShot(shots[i],history))
+        history[shot[0]][shot[1]] = 1
+        print (shot)
+    cv2.waitKey(0)
