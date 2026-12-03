@@ -1,0 +1,26 @@
+@startuml
+title Water Shader Pipeline
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam linetype ortho
+
+rectangle "Mesh position + time\nWave frequency, speed,\namplitude" as WaveInput
+rectangle "Sine wave\ndisplacement" as Wave
+rectangle "Scene depth +\nwater depth" as DepthInput
+rectangle "Clamp depth difference" as Depth
+rectangle "Blend shallow and\ndeep colors" as Color
+rectangle "UV + time +\nspecular settings" as PatternInput
+rectangle "Animated Voronoi\nhighlight" as Pattern
+rectangle "Add highlight" as Add
+rectangle "Rendered water surface" as Output
+
+WaveInput --> Wave
+Wave --> Output
+DepthInput --> Depth
+Depth --> Color
+Color --> Add
+PatternInput --> Pattern
+Pattern --> Add
+Add --> Output
+@enduml
