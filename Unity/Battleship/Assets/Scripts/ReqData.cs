@@ -28,14 +28,13 @@ public class ReqData : MonoBehaviour
 	public List<List<Vector2Int>> GetShips(List<List<List<int>>> list)
     {
         List<List<Vector2Int>> test = new();
-        foreach (var i in list)
+        foreach (List<List<int>> i in list)
         {
-            print("HIIIIIIII");
             List<Vector2Int> val = new();
             for (int j = 0; j < i.Count; j++)
             {
                 val.Add(new Vector2Int(i[j][0], i[j][1]));
-                if (j + 1 % 2 == 0)
+                if ((j + 1) % 2 == 0)
                 {
                     test.Add(val);
                     dummy = val;
@@ -142,7 +141,6 @@ public class ReqData : MonoBehaviour
             if (shipReader.boatSpawner)
             {
                 spawnBoats.ResetBoats();
-                Debug.Log("HELOOOOOOOOOO");
                 shipReader.SpawnBoatsFromCells(GetShipsTemp(data.Item2));
             }
             print("same gameObject: " + (shipReader.gameObject.name == gameObject.name));
