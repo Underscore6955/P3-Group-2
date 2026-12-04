@@ -5602,7 +5602,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ParticleSpawner
   missEffectPrefab: {fileID: 2994886634569312029, guid: 3dc80364d1c520e47b520ae406705098, type: 3}
   fireEffectPrefab: {fileID: 0}
-  smokeEffectPrefab: {fileID: 0}
+  smokeEffectPrefab: {fileID: 32397690}
   splashSound: {fileID: 8300000, guid: 3cbf7766fe06f624bb937f0071251c30, type: 3}
   heightOffset: 0.3
   splashVolume: 1
