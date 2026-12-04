@@ -34,7 +34,7 @@ public class ReqData : MonoBehaviour
             for (int j = 0; j < i.Count; j++)
             {
                 val.Add(new Vector2Int(i[j][0], i[j][1]));
-                if ((j + 1) % 2 == 0)
+                if ((1 + j) % 2 == 0)
                 {
                     test.Add(val);
                     dummy = val;
