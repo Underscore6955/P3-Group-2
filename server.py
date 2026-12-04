@@ -54,13 +54,13 @@ def acceptedClient(c, addr):
             # cv2.imwrite("battleshipWebcam.jpg", img)
             # try:
             #     if boatTime:
-            #         toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg")) 
-            #     else: 
+            #         toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
+            #     else:
             #         toSend = FindGrid.PlayAnalysis().newShot(img,history)
             #         history[toSend[0]][toSend[1]] = 1
             # except:
             #     pass
-            toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+            toSend = [[[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
             print(np.array(toSend).tolist())
             c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
             '''
