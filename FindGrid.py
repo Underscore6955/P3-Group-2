@@ -306,14 +306,18 @@ class StartAnalysis:
         for i in range(10):
             for j in range(10):
                 if shapely.contains(shapely.Polygon([boat[0],boat[1],boat[2],boat[3]]),shapely.Point(grid[i][j])):
-                    maxCoord = (i, j) if maxCoord == None or numpy.sum(maxCoord) < i + j else maxCoord
-                    minCoord = (i, j) if minCoord == None or numpy.sum(minCoord) > i + j else minCoord
+                    maxCoord = [i, j] if maxCoord == None or numpy.sum(maxCoord) < i + j else maxCoord
+                    minCoord = [i, j] if minCoord == None or numpy.sum(minCoord) > i + j else minCoord
         print(f'{GridAnalysis().coordConv(minCoord)}, {GridAnalysis().coordConv(maxCoord)}')
+        return [minCoord, maxCoord]
         return f'{GridAnalysis().coordConv(minCoord)}, {GridAnalysis().coordConv(maxCoord)}'
     def startAnalysis(self, img):
         (boats, grid) = StartAnalysis().findBoats(img)
+        newBoats = []
         for boat in boats:
-            StartAnalysis().boatCoords(boat, grid)[0]
+            newBoats.append(StartAnalysis().boatCoords(boat, grid))
+        return newBoats
+        
 
 shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
 

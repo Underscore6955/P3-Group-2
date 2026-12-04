@@ -16,8 +16,8 @@ public class ShipReader : MonoBehaviour
     public bool listenForUdp = true;
     public int port = 5005;
 
-    [Header("Ships for this side (testing)")]
-    public List<Vector2Int> testShips;
+    //[Header("Ships for this side (testing)")]
+    //public List<Vector2Int> testShips;
 
     [Header("Optional test boat spawn")]
     public Spawnboats boatSpawner;
@@ -40,11 +40,11 @@ public class ShipReader : MonoBehaviour
             return;
         }
 
-        if (testShips != null)
-            SetShips(testShips);
+        //if (testShips != null)
+        //    SetShips(testShips);
 
-        if (spawnTestShipOnStart)
-            SpawnBoatsFromCells(testShips);
+        //if (spawnTestShipOnStart)
+        //    SpawnBoatsFromCells(testShips);
 
         //if (listenForUdp)
         //{
@@ -82,10 +82,9 @@ public class ShipReader : MonoBehaviour
     //    return list;
     //}
 
-    public void SetShips(List<Vector2Int> cells)
+    public void SetShips(List<List<Vector2Int>> cells)
     {
         board.SetShips(cells);
-        testShips = cells;
     }
 
     public GameObject SpawnBoatFromCells(List<Vector2Int> cells)
@@ -122,13 +121,13 @@ public class ShipReader : MonoBehaviour
         return boatSpawner.SpawnBoatsFromCells(cells);
     }
 
-    [ContextMenu("Apply test ships")]
-    void ApplyTest()
-    {
-        SetShips(testShips);
-        if (spawnTestShipOnStart)
-            SpawnBoatsFromCells(testShips);
-    }
+    //[ContextMenu("Apply test ships")]
+    //void ApplyTest()
+    //{
+    //    SetShips(testShips);
+    //    if (spawnTestShipOnStart)
+    //        SpawnBoatsFromCells(testShips);
+    //}
 
     //void OnDestroy() => client?.Close();
 }
