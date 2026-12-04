@@ -34,19 +34,6 @@ public class Spawnboats : MonoBehaviour
         optaget = new bool[grid.width, grid.height];
     }
 
-    // Spawn en båd via dens index i listen
-    public GameObject SpawnBaad(int index)
-    {
-        if (index < 0 || index >= skibe.Count) return null;
-        return SpawnBaad(skibe[index]);
-    }
-
-    // Spawn en båd via navn, fx SpawnBaad("Ubåd")
-    public GameObject SpawnBaad(string navn)
-    {
-        ShipType skib = skibe.Find(s => s.navn == navn);
-        return skib != null ? SpawnBaad(skib) : null;
-    }
 
     public GameObject SpawnBaad(string navn, List<Vector2Int> celler)
     {
@@ -290,32 +277,6 @@ public class Spawnboats : MonoBehaviour
         return Placer(skib, startX, startY, vandret);
     }
 
-    // Spawn på en tilfældig ledig plads
-    public GameObject SpawnBaad(ShipType skib)
-    {
-        if (skib == null || skib.prefab == null)
-        {
-            Debug.LogError("Båden mangler en prefab.", this);
-            return null;
-        }
-
-        for (int forsøg = 0; forsøg < 100; forsøg++)
-        {
-            bool vandret = Random.value > 0.5f;
-            int maxX = vandret ? grid.width - skib.størrelse : grid.width - 1;
-            int maxY = vandret ? grid.height - 1 : grid.height - skib.størrelse;
-            if (maxX < 0 || maxY < 0) continue;
-
-            int x = Random.Range(0, maxX + 1);
-            int y = Random.Range(0, maxY + 1);
-
-            if (KanPlaceres(x, y, skib.størrelse, vandret))
-                return Placer(skib, x, y, vandret);
-        }
-
-        Debug.LogWarning($"Kunne ikke placere {skib.navn}.", this);
-        return null;
-    }
 
     bool ErIndenforGrid(int startX, int startY, int størrelse, bool vandret)
     {
