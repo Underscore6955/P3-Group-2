@@ -41,12 +41,6 @@ public class ParticleSpawner : MonoBehaviour
 
     void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName)
     {
-        if (prefab == null)
-        {
-            Debug.LogError($"{effectName} prefab is not assigned.", this);
-            return;
-        }
-
         ParticleSystem effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation);
         ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();
         foreach (ParticleSystem system in systems)
