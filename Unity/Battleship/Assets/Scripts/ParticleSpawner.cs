@@ -8,8 +8,10 @@ public class ParticleSpawner : MonoBehaviour
     [SerializeField] ParticleSystem fireEffectPrefab;
     [SerializeField] ParticleSystem smokeEffectPrefab;
     [SerializeField] AudioClip splashSound;
+    [SerializeField] AudioClip hitSound;
     [SerializeField] float heightOffset = 0.3f;
     [SerializeField, Range(0f, 1f)] float splashVolume = 1f;
+    [SerializeField, Range(0f, 1f)] float hitVolume = 1f;
 
     AudioSource splashAudioSource;
 
@@ -29,8 +31,12 @@ public class ParticleSpawner : MonoBehaviour
 
     public void SpawnHit(Vector3 position)
     {
-        SpawnEffect(fireEffectPrefab, position, true, "Fire effect");
-        SpawnEffect(smokeEffectPrefab, position, true, "Smoke effect");
+        if (Random.value < 0.5f)
+            SpawnEffect(fireEffectPrefab, position, true, "Fire effect");
+        else
+            SpawnEffect(smokeEffectPrefab, position, true, "Smoke effect");
+
+        splashAudioSource.PlayOneShot(hitSound, hitVolume);
     }
 
     void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName)
