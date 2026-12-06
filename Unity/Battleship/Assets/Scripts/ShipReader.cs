@@ -19,13 +19,8 @@ public class ShipReader : MonoBehaviour
     //[Header("Ships for this side (testing)")]
     //public List<Vector2Int> testShips;
 
-    [Header("Optional test boat spawn")]
-    public Spawnboats boatSpawner;
-    public string boatToSpawn = "Hangarskib";
-    public bool spawnTestShipOnStart;
-
-    //UdpClient client;
-    //readonly Queue<string> incoming = new Queue<string>();
+    UdpClient client;
+    readonly Queue<string> incoming = new Queue<string>();
 
 	//Ship coordinates can be changed in server.py, remember the run the server.
 	//Didnt delete anything yet, only commenting things out for testing purposes
@@ -43,14 +38,11 @@ public class ShipReader : MonoBehaviour
         //if (testShips != null)
         //    SetShips(testShips);
 
-        //if (spawnTestShipOnStart)
-        //    SpawnBoatsFromCells(testShips);
-
-        //if (listenForUdp)
-        //{
-        //    client = new UdpClient(port);
-        //    client.BeginReceive(OnReceive, null);
-        //}
+        if (listenForUdp)
+        {
+            client = new UdpClient(port);
+            client.BeginReceive(OnReceive, null);
+        }
     }
 
     //void OnReceive(System.IAsyncResult ar)
@@ -87,47 +79,8 @@ public class ShipReader : MonoBehaviour
         board.SetShips(cells);
     }
 
-    public GameObject SpawnBoatFromCells(List<Vector2Int> cells)
-    {
-        if (boatSpawner == null)
-        {
-            Debug.LogError("Assign a Spawnboats component to spawn this ship.", this);
-            return null;
-        }
-
-        if (boatSpawner.grid != board.grid)
-        {
-            Debug.LogError("ShipReader and Spawnboats must use the same BattleGrid.", this);
-            return null;
-        }
-
-        return boatSpawner.SpawnBaad(boatToSpawn, cells);
-    }
-
-    public List<GameObject> SpawnBoatsFromCells(List<Vector2Int> cells)
-    {
-        if (boatSpawner == null)
-        {
-            Debug.LogError("Assign a Spawnboats component to spawn these boats.", this);
-            return new List<GameObject>();
-        }
-
-        if (boatSpawner.grid != board.grid)
-        {
-            Debug.LogError("ShipReader and Spawnboats must use the same BattleGrid.", this);
-            return new List<GameObject>();
-        }
-
-        return boatSpawner.SpawnBoatsFromCells(cells);
-    }
-
-    //[ContextMenu("Apply test ships")]
-    //void ApplyTest()
-    //{
-    //    SetShips(testShips);
-    //    if (spawnTestShipOnStart)
-    //        SpawnBoatsFromCells(testShips);
-    //}
+    [ContextMenu("Apply test ships")]
+    void ApplyTest() => SetShips(testShips);
 
     //void OnDestroy() => client?.Close();
 }
