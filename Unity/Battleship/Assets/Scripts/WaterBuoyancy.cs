@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 
 // Makes a rigidbody float on top of water.
@@ -49,6 +50,7 @@ public class WaterBuoyancy : MonoBehaviour
 
     bool HasRequiredWaterSetup()
     {
+        waterRenderer = GameObject.FindGameObjectWithTag("Water").GetComponent<Renderer>();
         if (waterRenderer == null)
             return false;
 

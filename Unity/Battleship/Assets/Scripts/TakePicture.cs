@@ -27,12 +27,7 @@ public class TakePicture : MonoBehaviour
 			toSend.SetPixels(webcam.GetPixels());
 			toSend.Apply();
 			webcam.Stop();
-
-			foreach (ShipReader i in FindObjectsByType<ShipReader>())
-			{
-				ReqData j = i.GetComponent<ReqData>();
-				j.Tex2Byte(toSend);
-			}
+			GameObject.FindGameObjectWithTag("Grid").GetComponent<ReqData>().Tex2Byte(toSend);
 
 			camView.texture = null;
 			canvas.alpha = 0;

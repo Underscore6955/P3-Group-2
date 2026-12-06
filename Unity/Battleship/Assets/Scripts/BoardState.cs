@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using static UnityEngine.Rendering.DebugUI.Table;
 
@@ -9,24 +10,23 @@ public class BoardState : MonoBehaviour
 {
     public BattleGrid grid;
     public GridVisual visual;
+    [SerializeField] Spawnboats spawnBoats;
 
     public event Action AllShipsSunk;
 
     bool[,] ships;
     CellState[,] cells;
-    int shipCellsLeft;
+    int shipCellsLeft = 0;
 
     void Awake()
     {
         cells = new CellState[grid.width, grid.height]; // all Unknown by default
-        ships = new bool[grid.width, grid.height];
     }
 
     public void SetShips(List<List<Vector2Int>> shipList)
     {
         ships = new bool[grid.width, grid.height];
-        shipCellsLeft = 0;
-
+        spawnBoats.SetBoats(shipList);
         if (shipList != null)
         {
             foreach (List<Vector2Int> ship in shipList)
@@ -37,7 +37,9 @@ public class BoardState : MonoBehaviour
                 {
                     for (int j = 0; j < grid.width; j++)
                     {
-                        ships[i, j] = ships[i, j] || filledShip[i, j];
+                        bool state = ships[i, j] || filledShip[i, j];
+                        ships[i, j] = state;
+                        if (state) shipCellsLeft += 1;
                     }
                 }
             }
@@ -49,7 +51,7 @@ public class BoardState : MonoBehaviour
     public bool[,] fillShip(List<Vector2Int> ship)
     {
         bool[,] toReturn = new bool[grid.width, grid.height];
-        for (int i = Mathf.Max(Mathf.Abs(ship[0][0] - ship[1][0]), Mathf.Abs(ship[0][1] - ship[1][1])); i >= 0; i--)
+        for (int i = Spawnboats.BoatSize(ship); i >= 0; i--)
         {
             Vector2Int coord = new Vector2Int();
             coord.x = (Mathf.Abs(ship[0][0] - ship[1][0]) > Mathf.Abs(ship[0][1] - ship[1][1])) ? Mathf.Max(ship[0][0], ship[1][0]) : Mathf.Max(ship[0][0], ship[1][0]);

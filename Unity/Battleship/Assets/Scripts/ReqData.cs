@@ -10,19 +10,11 @@ using UnityEngine;
 
 public class ReqData : MonoBehaviour
 {
-    ShipReader shipReader;
-    BoardState boardState;
-    Spawnboats spawnBoats;
+    [SerializeField] BoardState boardState;
 
     //public byte[] img = Encoding.ASCII.GetBytes("Will be used to send an image later.");
     byte[] boats = Encoding.ASCII.GetBytes("Will be used to send boats later.");
 
-	private void Awake()
-	{
-        shipReader = gameObject.GetComponent<ShipReader>();
-        boardState = gameObject.GetComponent<BoardState>();
-        spawnBoats = FindAnyObjectByType<Spawnboats>();
-	}
 
 	//Changes to match the format used in ShipReader
 	public List<List<Vector2Int>> GetShips(List<List<List<int>>> list)
@@ -78,16 +70,16 @@ public class ReqData : MonoBehaviour
     //Server only needs to be online when this method is called.
 	public void SendImg(byte[] img)
     {
-        try
-        {
+        //try
+        //{
             //IPHostEntry server = Dns.GetHostEntry(Dns.GetHostName());
             IPAddress addr = IPAddress.Parse("127.0.0.1"); //LocalHost IP
             IPEndPoint endPt = new IPEndPoint(addr, 5005);
 
             Socket client = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
-            try
-            {
+            //try
+            //{
                 client.Connect(endPt);
                 print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
 				byte[] recieved = new byte[64];
@@ -120,30 +112,25 @@ public class ReqData : MonoBehaviour
 				print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}, will now disconnect from server.");
                 sendDataToUnity(toReturn);
                 //return GetShips(data);
-            }
-            catch (Exception e)
-            {
-                print(e.ToString());
-            }
-		}
-		catch (Exception e)
-		{
-			print(e.ToString());
-		}
+  //          }
+  //          catch (Exception e)
+  //          {
+  //              print(e.ToString());
+  //          }
+		//}
+		//catch (Exception e)
+		//{
+		//	print(e.ToString());
+		//}
 	}
     void sendDataToUnity((Vector2Int?, List<List<Vector2Int>>) data)
     {
         if (data.Item1 != null) boardState.Fire(data.Item1.Value);
+        print("hi");
         if (data.Item2.Count > 0)
         {
-            print(data.Item2);
-            shipReader.SetShips(data.Item2);
-            if (shipReader.boatSpawner)
-            {
-                spawnBoats.ResetBoats();
-                shipReader.SpawnBoatsFromCells(GetShipsTemp(data.Item2));
-            }
-            print("same gameObject: " + (shipReader.gameObject.name == gameObject.name));
+            print(boardState);
+            boardState.SetShips(data.Item2);
         }
     }
 }
