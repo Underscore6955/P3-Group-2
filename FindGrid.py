@@ -126,17 +126,22 @@ class GridAnalysis:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
-            cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
+            #UI really *really* doesn't like not being in main thread, it makes the program hang.
+            #The server will never call this from a main thread, so I made it only run if this script is ran directly.
+            if __name__ == '__main__':
+                cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
             (grid, downVector, rightVector) = self.analyseImage(input)
             points = len(grid)
             iters+=1
-        cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
+        if __name__ == '__main__':
+            cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
         output = self.drawLines(output, grid, downVector, rightVector)
         grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
-        cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
+        if __name__ == '__main__':
+            cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
         print("Finished")
         return grid
     def analyseImage(self, image):
@@ -317,7 +322,7 @@ class StartAnalysis:
         for boat in boats:
             newBoats.append(StartAnalysis().boatCoords(boat, grid))
         return newBoats
-        
+
 
 shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
 

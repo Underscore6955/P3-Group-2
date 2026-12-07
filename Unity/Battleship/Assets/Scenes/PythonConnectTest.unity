@@ -303,7 +303,7 @@ GameObject:
   - component: {fileID: 79483583}
   - component: {fileID: 79483582}
   - component: {fileID: 79483581}
-  - component: {fileID: 79483580}
+  - component: {fileID: 79483589}
   m_Layer: 0
   m_Name: RadarGrid
   m_TagString: Untagged
@@ -311,20 +311,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &79483580
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 79483579}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1d89ea4ea7663e941b1b4796bd3a7858, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ReqData
-  dummy: []
-  dummy2: []
 --- !u!114 &79483581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -352,7 +338,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   radarVisual: {fileID: 79483586}
-  revealEnemyShipsForTesting: 0
+  revealEnemyShipsForTesting: 1
 --- !u!114 &79483583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -456,6 +442,22 @@ Transform:
   - {fileID: 295533673}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &79483589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79483579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d89ea4ea7663e941b1b4796bd3a7858, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReqData
+  gameID: 
+  host: 0
+  dummy: []
+  dummy2: []
 --- !u!1 &113856058
 GameObject:
   m_ObjectHideFlags: 0
@@ -1252,6 +1254,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: deed6c2f9848aaa469b74edcee9214ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TakePicture
+  hostTurn: 1
   camView: {fileID: 428131594}
 --- !u!114 &428131594
 MonoBehaviour:
@@ -2208,6 +2211,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d89ea4ea7663e941b1b4796bd3a7858, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReqData
+  gameID: 
+  host: 1
   dummy: []
   dummy2: []
 --- !u!114 &918121588
@@ -2356,7 +2361,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ad847492a6d3104382ca3f261837728, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnTest
-  spawner: {fileID: 926759425}
 --- !u!4 &926759427
 Transform:
   m_ObjectHideFlags: 0
@@ -2971,6 +2975,9 @@ MonoBehaviour:
   board: {fileID: 79483581}
   grid: {fileID: 79483587}
   cam: {fileID: 23742733}
+  particleSpawner: {fileID: 0}
+  fireOnPlayerBoardForTesting: 0
+  playerBoard: {fileID: 0}
 --- !u!114 &1465117990
 MonoBehaviour:
   m_ObjectHideFlags: 0
