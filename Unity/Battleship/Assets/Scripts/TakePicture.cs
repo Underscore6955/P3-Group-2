@@ -5,6 +5,7 @@ public class TakePicture : MonoBehaviour
 {
     WebCamTexture webcam;
 	CanvasGroup canvas;
+	ReqData reqData;
 	public bool hostTurn = true;
 
 	public RawImage camView;
@@ -18,6 +19,7 @@ public class TakePicture : MonoBehaviour
 		camView = GetComponent<RawImage>();
 		canvas = camView.GetComponent<CanvasGroup>();
 		canvas.alpha = 0;
+		reqData = FindAnyObjectByType<ReqData>();
 		TakePic();
 	}
 
@@ -35,7 +37,9 @@ public class TakePicture : MonoBehaviour
 			camView.texture = null;
 			canvas.alpha = 0;
 
-			foreach (ReqData i in FindObjectsByType<ReqData>())
+			reqData.SendImg(toSend);
+
+			/*foreach (ReqData i in FindObjectsByType<ReqData>())
 			{
 				if (i.host == hostTurn)
 				{
@@ -43,7 +47,7 @@ public class TakePicture : MonoBehaviour
 					hostTurn = !hostTurn;
 					break;
 				}
-			}
+			}*/
 		}
 		else
 		{

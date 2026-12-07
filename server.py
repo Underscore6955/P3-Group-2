@@ -106,6 +106,7 @@ def acceptedClient(c, addr):
 
 if __name__ == "__main__":
     while True:
+        print("started server")
         client, address = s.accept()
         #args must be separate, if its written in the target it'll execute the function in main thread instead!
         thread = threading.Thread(target=acceptedClient, args=(client, address))

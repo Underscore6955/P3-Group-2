@@ -23,7 +23,7 @@ public class ReqData : MonoBehaviour
 	private void Awake()
 	{
         shipReader = GetComponent<ShipReader>();
-        boardState = shipReader.board;
+        boardState = FindAnyObjectByType<BoardState>();
         spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
         if (host) HostServer();
@@ -89,7 +89,6 @@ public class ReqData : MonoBehaviour
 				client = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 				client.Connect(endPt);
 			}
-
             try
 			{
 				//client.Connect(endPt);
@@ -115,7 +114,7 @@ public class ReqData : MonoBehaviour
                 int byteRecieved = client.Receive(recieved);
 
 				print($"byteRecieved: {byteRecieved}");
-				if (byteRecieved <= 0 && shipReader.side == 0)
+				if (byteRecieved <= 0) //&& You are the player
 				{
 					//client.Close();
 					takePic.TakePic();
@@ -153,14 +152,10 @@ public class ReqData : MonoBehaviour
     {
         if (data.Item1 != null) boardState.Fire(data.Item1.Value);
         if (data.Item2 != null && data.Item2.Count > 0)
-        {
-            shipReader.SetShips(data.Item2);
-            if (shipReader.boatSpawner)
-            {
-                spawnBoats.ResetBoats();
-                shipReader.SpawnBoatsFromCells(GetShipsTemp(data.Item2));
-            }
-        }
+		{
+			print(boardState);
+			boardState.SetShips(data.Item2);
+		}
     }
 
     public void HostServer()

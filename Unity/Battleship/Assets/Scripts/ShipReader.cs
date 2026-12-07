@@ -8,30 +8,23 @@ public enum ShipSide { Player, Enemy }
 
 public class ShipReader : MonoBehaviour
 {
-    public ShipSide side;
-    public BoardState board;
+    //public ShipSide side;
+    //public BoardState board;
 
-    [Header("Network input")]
-    [Tooltip("Enable this side's independent UDP input.")]
-    public bool listenForUdp = true;
-    public int port = 5005;
+    //[Header("Network input")]
+    //[Tooltip("Enable this side's independent UDP input.")]
+    //public bool listenForUdp = true;
+    //public int port = 5005;
 
     //[Header("Ships for this side (testing)")]
     //public List<Vector2Int> testShips;
 
-    [Header("Optional test boat spawn")]
+    /*[Header("Optional test boat spawn")]
     public Spawnboats boatSpawner;
     public string boatToSpawn = "Hangarskib";
-    public bool spawnTestShipOnStart;
+    public bool spawnTestShipOnStart;*/
 
-    //UdpClient client;
-    //readonly Queue<string> incoming = new Queue<string>();
-
-	//Ship coordinates can be changed in server.py, remember the run the server.
-	//Didnt delete anything yet, only commenting things out for testing purposes
-	//Feel free to uncomment :)
-
-	void Start()
+	/*void Start()
     {
         if (board == null || board.grid == null || board.visual == null)
         {
@@ -40,18 +33,18 @@ public class ShipReader : MonoBehaviour
             return;
         }
 
-        //if (testShips != null)
-        //    SetShips(testShips);
+		//if (testShips != null)
+		//    SetShips(testShips);
 
-        //if (spawnTestShipOnStart)
-        //    SpawnBoatsFromCells(testShips);
+		//if (spawnTestShipOnStart)
+		//    SpawnBoatsFromCells(testShips);
 
-        //if (listenForUdp)
-        //{
-        //    client = new UdpClient(port);
-        //    client.BeginReceive(OnReceive, null);
-        //}
-    }
+		//if (listenForUdp)
+		//{
+		//    client = new UdpClient(port);
+		//    client.BeginReceive(OnReceive, null);
+		//}
+	}
 
     //void OnReceive(System.IAsyncResult ar)
     //{
@@ -62,13 +55,6 @@ public class ShipReader : MonoBehaviour
     //    client.BeginReceive(OnReceive, null);
     //}
 
-    //void Update()
-    //{
-    //    // Unity-funktioner skal bruges på hovedtråden, så beskederne behandles her.
-    //    lock (incoming)
-    //        while (incoming.Count > 0)
-    //            SetShips(Parse(incoming.Dequeue()));
-    //}
 
     //// Beskedformat: "1,2;1,3;1,4", hvor hvert koordinatsæt er en skibscelle.
     //List<Vector2Int> Parse(string msg)
@@ -119,15 +105,7 @@ public class ShipReader : MonoBehaviour
         }
 
         return boatSpawner.SpawnBoatsFromCells(cells);
-    }
-
-    //[ContextMenu("Apply test ships")]
-    //void ApplyTest()
-    //{
-    //    SetShips(testShips);
-    //    if (spawnTestShipOnStart)
-    //        SpawnBoatsFromCells(testShips);
-    //}
+    }*/
 
     //void OnDestroy() => client?.Close();
 }
