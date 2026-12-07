@@ -1001,6 +1001,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   grid: {fileID: 1115518627}
   visual: {fileID: 1115518628}
+  spawnBoats: {fileID: 0}
 --- !u!4 &397369584
 Transform:
   m_ObjectHideFlags: 0
@@ -1535,7 +1536,7 @@ GameObject:
   - component: {fileID: 681459588}
   m_Layer: 0
   m_Name: Water
-  m_TagString: Untagged
+  m_TagString: Water
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2265,20 +2266,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008bb880cec197d41aae7d534096c7cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipReader
-  side: 0
-  board: {fileID: 397369583}
-  listenForUdp: 1
-  port: 5005
-  testShips:
-  - {x: 0, y: 0}
-  - {x: 0, y: 1}
-  - {x: 0, y: 2}
-  - {x: 3, y: 3}
-  - {x: 4, y: 3}
-  - {x: 7, y: 7}
-  - {x: 8, y: 7}
-  - {x: 9, y: 7}
-  - {x: 4, y: 9}
 --- !u!114 &1115518630
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2327,7 +2314,7 @@ MonoBehaviour:
   waterRenderer: {fileID: 681459589}
   cornerBuoyPrefab: {fileID: 9178392142085205244, guid: 137fbc706e8378e4999781cb7cc4cc24, type: 3}
   rimBuoyPrefab: {fileID: 4141260101994675528, guid: 4f2b8e0053031c041836eb1a5c83eb92, type: 3}
-  heightOffset: 1.4
+  heightOffset: 2
   rimBuoySize: {x: 3, y: 3, z: 3}
   cornerBuoySize: {x: 3, y: 3, z: 3}
   rimBuoyRotation: {x: 0, y: 0, z: 0}
@@ -2849,20 +2836,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 008bb880cec197d41aae7d534096c7cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipReader
-  side: 1
-  board: {fileID: 1371551359}
-  listenForUdp: 1
-  port: 5006
-  testShips:
-  - {x: 1, y: 1}
-  - {x: 1, y: 2}
-  - {x: 1, y: 3}
-  - {x: 5, y: 5}
-  - {x: 5, y: 6}
-  - {x: 6, y: 9}
-  - {x: 7, y: 9}
-  - {x: 8, y: 9}
-  - {x: 9, y: 9}
 --- !u!114 &1371551354
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2960,6 +2933,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardState
   grid: {fileID: 1371551355}
   visual: {fileID: 1371551354}
+  spawnBoats: {fileID: 0}
 --- !u!1 &1374411915
 GameObject:
   m_ObjectHideFlags: 0
