@@ -16,6 +16,7 @@ public class ReqData : MonoBehaviour
     BoardState boardState;
     Spawnboats spawnBoats;
     TakePicture takePic;
+    
     public string gameID;
     Socket client = null;
     public bool host = false;

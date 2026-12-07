@@ -78,7 +78,6 @@ def acceptedClient(c, addr):
                 nparr = np.frombuffer(raw, np.uint8)
                 img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
                 #print(img)
-                cv2.imwrite("battleshipWebcam.jpg", img)
                 try:
                     if boatTime:
                         toSend = [[[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
@@ -93,7 +92,7 @@ def acceptedClient(c, addr):
                     #c.close()
                     pass
                 print(gameData.items())
-                print(type(gameData[code]["Boats"]))
+                #print(type(gameData[code]["Boats"]))
                 #print(np.array(toSend).tolist())
                 c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
                 #break
