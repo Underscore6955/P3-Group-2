@@ -4,8 +4,10 @@ using UnityEngine.UI;
 public class TakePicture : MonoBehaviour
 {
     WebCamTexture webcam;
-    public RawImage camView;
 	CanvasGroup canvas;
+	public bool hostTurn = true;
+
+	public RawImage camView;
 
 	private void Awake()
 	{
@@ -16,10 +18,12 @@ public class TakePicture : MonoBehaviour
 		camView = GetComponent<RawImage>();
 		canvas = camView.GetComponent<CanvasGroup>();
 		canvas.alpha = 0;
+		TakePic();
 	}
 
 	public void TakePic()
 	{
+		print($"if: {webcam.isPlaying || canvas.alpha > 0.1}, webcam playing: {webcam.isPlaying}, texture: {camView.texture}, alpha: {canvas.alpha}");
 		if (webcam.isPlaying || canvas.alpha > 0.1)
 		{
 			Texture2D toSend = new Texture2D(webcam.width, webcam.height);
@@ -28,14 +32,18 @@ public class TakePicture : MonoBehaviour
 			toSend.Apply();
 			webcam.Stop();
 
-			foreach (ShipReader i in FindObjectsByType<ShipReader>())
-			{
-				ReqData j = i.GetComponent<ReqData>();
-				j.Tex2Byte(toSend);
-			}
-
 			camView.texture = null;
 			canvas.alpha = 0;
+
+			foreach (ReqData i in FindObjectsByType<ReqData>())
+			{
+				if (i.host == hostTurn)
+				{
+					i.SendImg(toSend);
+					hostTurn = !hostTurn;
+					break;
+				}
+			}
 		}
 		else
 		{
