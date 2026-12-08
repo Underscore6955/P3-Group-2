@@ -4,9 +4,10 @@ using UnityEngine.SceneManagement;
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] private string gameplaySceneName = "Battelship water test";
-
+    [SerializeField] BackgroundSound backgroundSound;
     public void StartGame()
     {
+        backgroundSound.PlayBattleSound();
         SceneManager.LoadScene(gameplaySceneName);
     }
 
