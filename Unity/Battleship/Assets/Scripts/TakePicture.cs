@@ -59,6 +59,6 @@ public class TakePicture : MonoBehaviour
 
 	public void SwitchTurn()
 	{
-		button.enabled = !button.enabled;
+		button.gameObject.SetActive(button.gameObject.activeSelf);
 	}
 }

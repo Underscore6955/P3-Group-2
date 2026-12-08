@@ -15,7 +15,7 @@ public class ReqData : MonoBehaviour
     //ShipReader shipReader;
     public BoardState boardState;
     public BoardState enemy;
-    byte[] recieved = new byte[1024];
+    byte[] asyncRecv = new byte[1024];
     //Spawnboats spawnBoats;
     TakePicture takePic;
     bool boatTime = true;
@@ -33,14 +33,14 @@ public class ReqData : MonoBehaviour
         //spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
-        if (addr == null) Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+        if (addr == null) IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 	}
 
 	//Changes to match the format used in ShipReader
 	public List<List<Vector2Int>> GetShips(List<List<List<int>>> list)
     {
         List<List<Vector2Int>> test = new();
-        dummy.Clear();
+        //dummy.Clear();
         foreach (List<List<int>> i in list)
         {
             List<Vector2Int> val = new();
@@ -50,7 +50,7 @@ public class ReqData : MonoBehaviour
                 if ((1 + j) % 2 == 0)
                 {
                     test.Add(val);
-                    dummy.AddRange(val);
+                    //dummy.AddRange(val);
                     val = new();
                 }
             }
@@ -99,27 +99,33 @@ public class ReqData : MonoBehaviour
             try
 			{
 				//client.Connect(endPt);
-                print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
-				recieved = new byte[64];
+                //print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
+				byte[] recieved = new byte[64];
 
+                //print("Send gameID " + gameID.ToString());
 				client.Send(Encoding.UTF8.GetBytes(gameID.ToString()));
-				//print($"bool: {boat} to byte: {Convert.ToSByte(boat)}");
-				print($"script: {name}, sending: {img}, with the size of {img.Length}");
-                client.Send(new byte[] { Convert.ToByte(boatTime) });
-				//print((spawnBoats.transform.childCount <= 0) + ": " + Convert.ToByte(spawnBoats.transform.childCount <= 0));
+                //print($"bool: {boat} to byte: {Convert.ToSByte(boat)}");
+                //print("Send boatTime " + boatTime.ToString());
+				client.Send(new byte[] { Convert.ToByte(boatTime) });
+
+				//print($"script: {name}, sending: {img}, with the size of {img.Length}");
 				client.Send(Encoding.ASCII.GetBytes(img.Length.ToString()));
 
+				//print("Recieve arbitrary");
 				client.Receive(recieved);
+
+				//print("Send image");
 				client.Send(img);
 
 				//print($"sending boats, with the size of {boats.Length}");
 				//client.Send(boats);
 
 				recieved = new byte[1024];
+				//print("Recieve new bytes");
 
-                int byteRecieved = client.Receive(recieved);
+				int byteRecieved = client.Receive(recieved);
 
-				print($"byteRecieved: {byteRecieved}");
+				//print($"byteRecieved: {byteRecieved}");
 				if (byteRecieved <= 0) //&& You are the player
 				{
 					//client.Close();
@@ -128,23 +134,26 @@ public class ReqData : MonoBehaviour
                 }
 
                 if (boatTime) boatTime = false;
-				print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
+				//print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
 				(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
                 try
-                {
-                    List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+				{
+					//print("try parse boats");
+					List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
                     toReturn.Item2 = GetShips(data);
-                    print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+                    //print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
                 }
                 catch
-                {
-                    List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+				{
+					//print("try parse shots");
+					List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
                     toReturn.Item1 = new Vector2Int(data[0], data[1]);
                 }
-                print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
+                //print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
                 sendDataToUnity(toReturn);
 
-                client.BeginReceive(recieved, 0, 1024, SocketFlags.None, AsyncResult, null);
+				//print("begin recieve");
+				client.BeginReceive(asyncRecv, 0, 1024, SocketFlags.None, AsyncResult, null);
 
 				//return GetShips(data);
 			}
@@ -161,32 +170,33 @@ public class ReqData : MonoBehaviour
 	}
 
     private void AsyncResult(IAsyncResult result)
-    {
-        int byteRecieved = client.EndReceive(result);
-		print(byteRecieved);
+	{
+		//print("end recieve");
+		int byteRecieved = client.EndReceive(result);
+		//print(byteRecieved);
 
 		if (byteRecieved <= 0) return;
 
-		print("async result");
+		//print("async result");
 		byte[] recData = new byte[byteRecieved];
-        Buffer.BlockCopy(recieved, 0, recData, 0, byteRecieved);
+        Buffer.BlockCopy(asyncRecv, 0, recData, 0, byteRecieved);
 
-		print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
+		//print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
 		(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
 		try
 		{
-			print("try");
+			//print("try boat");
 			List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
 			toReturn.Item2 = GetShips(data);
-			print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+			//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
 		}
 		catch
 		{
-			print("catch");
+			//print("catch shots");
 			List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
 			toReturn.Item1 = new Vector2Int(data[0], data[1]);
 		}
-		print("send data");
+		//print("send data");
 		sendDataToUnity(toReturn, enemy);
 	}
 
@@ -197,9 +207,9 @@ public class ReqData : MonoBehaviour
         {
             if (board == boardState) board = enemy;
             else board = boardState;
-            print("Firing");
+            //print("Firing");
 			ShotResult shot = board.Fire(data.Item1.Value);
-            switch (shot)
+            /*switch (shot)
             {
                 case ShotResult.Hit:
                     print("hit!");
@@ -216,12 +226,12 @@ public class ReqData : MonoBehaviour
                 default:
                     print("BWAAAAA");
                     break;
-            }
+            }*/
 
 		}
         if (data.Item2 != null && data.Item2.Count > 0)
 		{
-            print("Setting boats");
+            //print("Setting boats");
 			board.SetShips(data.Item2);
 		}
     }
@@ -238,13 +248,13 @@ public class ReqData : MonoBehaviour
 			try
 			{
 				client.Connect(endPt);
-				print($"Socket connected to: {client.RemoteEndPoint.ToString()}, by {name}");
+				//print($"Socket connected to: {client.RemoteEndPoint.ToString()}, by {name}");
 
 				client.Send(new byte[] { Convert.ToByte(false) });
 
 				client.Send(new byte[] { Convert.ToByte(0) });
 
-				recieved = new byte[64];
+				byte[] recieved = new byte[64];
 
 				int byteRecieved = client.Receive(recieved);
 
@@ -261,7 +271,7 @@ public class ReqData : MonoBehaviour
                     print("Server didn't respond :(");
                 }
 
-				print($"Message from server: {gameID}");
+				//print($"Message from server: {gameID}");
 			}
 			catch (Exception e)
 			{

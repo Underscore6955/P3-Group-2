@@ -71,40 +71,51 @@ def acceptedClient(c, addr):
                 gameData[code]["Players"].append(c)
                 playerIndex = 1
 
+            print("Get boat time")
             boatTime = bool(int.from_bytes(c.recv(1)))
             #print(boatTime)
+            print("Get size")
             size = int(c.recv(64))
+            print("Send recieved")
             c.send(bytes("Recieved", "utf-8"))
             #print(size)
+            print("Get raw")
             raw = c.recv(size)
             if size > 40:
+                print("image")
                 nparr = np.frombuffer(raw, np.uint8)
                 img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
                 #print(img)
                 try:
                     if boatTime:
+                        print("boat time")
                         toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
                         if toSend in gameData[code]["Boats"].values():
                             toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
                         gameData[code]["Boats"][c] = toSend
                         #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
                     else:
+                        print("Shot")
                         toSend = [1, 1]
                         #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except:
+                    print("Exception")
                     #c.close()
                     pass
                 #print(gameData.items())
                 #print(type(gameData[code]["Boats"]))
                 #print(np.array(toSend).tolist())
+                print("Send toSend")
                 c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
                 #break
 
                 if len(gameData[code]["Players"]) == 2 and enemy is None:
+                    print("Enemy none")
                     enemy = gameData[code]["Players"][(1+playerIndex)%2]
                     if playerIndex == 1:
+                        print("Get enemy boats")
                         c.send(bytes(json.dumps(gameData[code]["Boats"][enemy]), "utf-8"))
                 if enemy is not None:
                     print("send to enemy")
@@ -135,7 +146,6 @@ if __name__ == "__main__":
         client, address = s.accept()
         with lock:
             check = bool(int.from_bytes(client.recv(1)))
-            print(check)
             if check:
                 thread = threading.Thread(target=matchingPlayers, args=(client, address))
             else:

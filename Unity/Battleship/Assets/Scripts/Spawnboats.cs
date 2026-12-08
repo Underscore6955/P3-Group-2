@@ -45,9 +45,9 @@ public class Spawnboats : MonoBehaviour
     }
     Vector3 FindBoatLoc(List<Vector2Int> boat)
     {
-        if (BoatSize(boat) == 5) { 
+        /*if (BoatSize(boat) == 5) { 
             print(grid.CellToWorld(boat[0].x, boat[0].y)); print(grid.CellToWorld(boat[1].x, boat[1].y));
-        }
+        }*/
         return Vector3.Lerp(grid.CellToWorld(boat[0].x, boat[0].y), grid.CellToWorld(boat[1].x, boat[1].y), 0.5f) + new Vector3(0,10,0);
     }
     Vector3 FindBoatRotation(List<Vector2Int> boat)
