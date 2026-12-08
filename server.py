@@ -10,8 +10,8 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "127.0.0.1"
-port = 5005
+host = "0.0.0.0" #"127.0.0.1"
+port = 50005
 lock = threading.Lock()
 
 #Start and end coordinate for each boat. To differentiate boats that are next to eachother + their rotation

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -12,11 +13,16 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private string gameplaySceneName = "Battelship water test";
 	TMP_InputField input = null;
 
-    public void StartGame()
+	public void Awake()
+	{
+		ReqData.addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+	}
+
+	public void StartGame()
     {
 		ReqData.gameID = null;
         SceneManager.LoadScene(gameplaySceneName);
-    }
+	}
     public void JoinGame()
     {
 		if (input == null)
@@ -30,10 +36,10 @@ public class MainMenu : MonoBehaviour
         {
 			try
 			{
-				IPAddress addr = IPAddress.Parse("127.0.0.1"); //LocalHost IP
-				IPEndPoint endPt = new IPEndPoint(addr, 5005);
+				//IPAddress addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); //IPAddress.Parse("127.0.0.1"); //LocalHost IP 127.0.0.1
+				IPEndPoint endPt = new IPEndPoint(ReqData.addr, 50005);
 
-				Socket client = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+				Socket client = new Socket(ReqData.addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
 				try
 				{

@@ -21,7 +21,8 @@ public class ReqData : MonoBehaviour
     bool boatTime = true;
     
     [SerializeField] public static string gameID;
-    Socket client = null;
+    public static IPAddress addr = null;
+	Socket client = null;
 
 	public List<Vector2Int> dummy = new List<Vector2Int>();
 
@@ -32,6 +33,7 @@ public class ReqData : MonoBehaviour
         //spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
+        if (addr == null) Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 	}
 
 	//Changes to match the format used in ShipReader
@@ -85,8 +87,8 @@ public class ReqData : MonoBehaviour
 		try
 		{
 			//IPHostEntry server = Dns.GetHostEntry(Dns.GetHostName());
-			IPAddress addr = IPAddress.Parse("127.0.0.1"); //LocalHost IP
-            IPEndPoint endPt = new IPEndPoint(addr, 5005);
+			//IPAddress addr = IPAddress.Parse("10.199.163.207"); //LocalHost IP 
+            IPEndPoint endPt = new IPEndPoint(addr, 50005);
 
             if (client == null)
             {
@@ -228,8 +230,8 @@ public class ReqData : MonoBehaviour
     {
 		try
 		{
-			IPAddress addr = IPAddress.Parse("127.0.0.1"); //LocalHost IP
-			IPEndPoint endPt = new IPEndPoint(addr, 5005);
+			//IPAddress addr = IPAddress.Parse("10.199.163.207"); //LocalHost IP
+			IPEndPoint endPt = new IPEndPoint(addr, 50005);
 
 			client = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 
