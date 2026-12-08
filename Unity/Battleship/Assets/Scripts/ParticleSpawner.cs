@@ -21,7 +21,7 @@ public class ParticleSpawner : MonoBehaviour
         splashAudioSource.playOnAwake = false;
         splashAudioSource.spatialBlend = 0f;
     }
-
+    
     public void SpawnMiss(Vector3 position)
     {
         SpawnEffect(missEffectPrefab, position, false, "Miss effect");

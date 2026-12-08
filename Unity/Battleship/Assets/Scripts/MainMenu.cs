@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 public class MainMenu : MonoBehaviour
 {
     [SerializeField] private string gameplaySceneName = "Battelship water test";
+	[SerializeField] BackgroundSound backgroundSound;
 	TMP_InputField input = null;
 
 	public void Awake()
@@ -21,7 +22,8 @@ public class MainMenu : MonoBehaviour
 	public void StartGame()
     {
 		ReqData.gameID = null;
-        SceneManager.LoadScene(gameplaySceneName);
+		backgroundSound.PlayBattleSound();
+		SceneManager.LoadScene(gameplaySceneName);
 	}
     public void JoinGame()
     {
