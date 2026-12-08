@@ -308,7 +308,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   radarVisual: {fileID: 79483586}
-  revealEnemyShipsForTesting: 1
+  revealEnemyShipsForTesting: 0
 --- !u!114 &79483583
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1026,7 +1026,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: deed6c2f9848aaa469b74edcee9214ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TakePicture
-  button: {fileID: 1562482719}
+  button: {fileID: 1562482716}
   camView: {fileID: 428131594}
 --- !u!114 &428131594
 MonoBehaviour:

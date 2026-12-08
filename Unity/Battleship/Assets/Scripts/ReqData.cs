@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Threading.Tasks;
+using TreeEditor;
 using Unity.VisualScripting;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -15,10 +17,10 @@ public class ReqData : MonoBehaviour
     //ShipReader shipReader;
     public BoardState boardState;
     public BoardState enemy;
-    byte[] asyncRecv = new byte[1024];
     //Spawnboats spawnBoats;
     TakePicture takePic;
     bool boatTime = true;
+	public bool host = false;
     
     [SerializeField] public static string gameID;
     public static IPAddress addr = null;
@@ -33,7 +35,7 @@ public class ReqData : MonoBehaviour
         //spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
-        if (addr == null) IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+        if (addr == null) addr = IPAddress.Parse("127.0.0.1"); //IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 	}
 
 	//Changes to match the format used in ShipReader
@@ -120,7 +122,7 @@ public class ReqData : MonoBehaviour
 				//print($"sending boats, with the size of {boats.Length}");
 				//client.Send(boats);
 
-				recieved = new byte[1024];
+				recieved = new byte[100];
 				//print("Recieve new bytes");
 
 				int byteRecieved = client.Receive(recieved);
@@ -153,7 +155,8 @@ public class ReqData : MonoBehaviour
                 sendDataToUnity(toReturn);
 
 				//print("begin recieve");
-				client.BeginReceive(asyncRecv, 0, 1024, SocketFlags.None, AsyncResult, null);
+				AsyncResult(client).ContinueWith(t => print(t.Exception), TaskContinuationOptions.OnlyOnFaulted);
+				takePic.SwitchTurn(false);
 
 				//return GetShips(data);
 			}
@@ -169,40 +172,49 @@ public class ReqData : MonoBehaviour
 		}
 	}
 
-    private void AsyncResult(IAsyncResult result)
+    private static async Task AsyncResult(Socket client)
 	{
-		//print("end recieve");
-		int byteRecieved = client.EndReceive(result);
-		//print(byteRecieved);
+        print("async recieve");
+        ReqData reqData = FindAnyObjectByType<ReqData>();
 
-		if (byteRecieved <= 0) return;
+		while (true)
+        {
+			byte[] asyncRecv = new byte[100];
+			int byteRecieved = await client.ReceiveAsync(asyncRecv, SocketFlags.None);
+			print(byteRecieved);
 
-		//print("async result");
-		byte[] recData = new byte[byteRecieved];
-        Buffer.BlockCopy(asyncRecv, 0, recData, 0, byteRecieved);
+			if (byteRecieved <= 0) break;
 
-		//print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
-		(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
-		try
-		{
-			//print("try boat");
-			List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
-			toReturn.Item2 = GetShips(data);
-			//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+			print("async result");
+			byte[] recData = new byte[byteRecieved];
+			Buffer.BlockCopy(asyncRecv, 0, recData, 0, byteRecieved);
+
+			print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
+			(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
+			try
+			{
+				print("try boat");
+				List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
+				toReturn.Item2 = reqData.GetShips(data);
+				print("host: " + reqData.host);
+				if (reqData.host) reqData.takePic.SwitchTurn(true);
+				//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+			}
+			catch
+			{
+				print("catch shots");
+				List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
+				toReturn.Item1 = new Vector2Int(data[0], data[1]);
+				reqData.takePic.SwitchTurn(true);
+			}
+			print("use data");
+			reqData.sendDataToUnity(toReturn, reqData.enemy);
 		}
-		catch
-		{
-			//print("catch shots");
-			List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
-			toReturn.Item1 = new Vector2Int(data[0], data[1]);
-		}
-		//print("send data");
-		sendDataToUnity(toReturn, enemy);
 	}
 
     void sendDataToUnity((Vector2Int?, List<List<Vector2Int>>) data, BoardState board = null)
-    {
-        if (board == null) board = boardState;
+	{
+		if (board == null) board = boardState;
         if (data.Item1 != null)
         {
             if (board == boardState) board = enemy;
@@ -248,6 +260,8 @@ public class ReqData : MonoBehaviour
 			try
 			{
 				client.Connect(endPt);
+				host = true;
+				print("host: " + host);
 				//print($"Socket connected to: {client.RemoteEndPoint.ToString()}, by {name}");
 
 				client.Send(new byte[] { Convert.ToByte(false) });

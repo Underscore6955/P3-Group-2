@@ -6,7 +6,7 @@ public class TakePicture : MonoBehaviour
     WebCamTexture webcam;
 	CanvasGroup canvas;
 	ReqData reqData;
-	public Image button;
+	public GameObject button;
 
 	public RawImage camView;
 
@@ -57,8 +57,9 @@ public class TakePicture : MonoBehaviour
 		}
 	}
 
-	public void SwitchTurn()
+	public void SwitchTurn(bool show)
 	{
-		button.gameObject.SetActive(button.gameObject.activeSelf);
+		print("swap, show button: " + show);
+		button.SetActive(show);
 	}
 }

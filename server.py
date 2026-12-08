@@ -10,7 +10,8 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "10.199.163.207" #"127.0.0.1"
+host = "127.0.0.1"
+#host = "10.199.163.207"
 port = 50005
 lock = threading.Lock()
 
@@ -22,6 +23,10 @@ lock = threading.Lock()
 testData = [[[1,1],[1,3]],
             [[5,5],[5,6]],
             [[6,9],[9,9]]]
+
+tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2]]
+#[[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+#[[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
 
 '''pData = [[[0,0],[0,4]],
         [[2,3],[2,6]],
@@ -96,7 +101,7 @@ def acceptedClient(c, addr):
                         #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
                     else:
                         print("Shot")
-                        toSend = [1, 1]
+                        toSend = tShots.pop(0)
                         #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
