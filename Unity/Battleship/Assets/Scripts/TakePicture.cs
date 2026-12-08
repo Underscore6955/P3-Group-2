@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,7 +7,8 @@ public class TakePicture : MonoBehaviour
     WebCamTexture webcam;
 	CanvasGroup canvas;
 	ReqData reqData;
-	public GameObject button;
+	[SerializeField] GameObject button;
+	TextMeshProUGUI buttonText;
 
 	public RawImage camView;
 
@@ -20,6 +22,8 @@ public class TakePicture : MonoBehaviour
 		canvas = camView.GetComponent<CanvasGroup>();
 		canvas.alpha = 0;
 		reqData = FindAnyObjectByType<ReqData>();
+		if (button == null) button = FindAnyObjectByType<Button>().gameObject;
+		buttonText = button.GetComponentInChildren<TextMeshProUGUI>();
 		TakePic();
 	}
 
@@ -57,9 +61,10 @@ public class TakePicture : MonoBehaviour
 		}
 	}
 
-	public void SwitchTurn(bool show)
+	public void SwitchTurn(bool show, string text)
 	{
 		print("swap, show button: " + show);
 		button.SetActive(show);
+		if (show && buttonText.text != "Click to fire") buttonText.SetText("Click to fire");
 	}
 }

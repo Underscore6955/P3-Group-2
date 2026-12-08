@@ -47,7 +47,7 @@ eData = [[1,1],[1,2],[1,3],
 gameID = []
 gameData = {}
 
-''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
+#''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
 
 s.bind((host, port))
 print(host, port)
@@ -60,89 +60,98 @@ def acceptedClient(c, addr):
     playerIndex = 0
     enemy = None
     while True:
-        code = str(c.recv(6), "utf-8")
-        print(code)
-        if code == '\x00':
-            with lock:
-                while code == '\x00' or code in gameID:
-                    code = ''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
-                gameID.append(code)
-                c.send(bytes(code, "utf-8"))
-                gameData[code] = {'Players': [c], 'Boats': {c: [], }, 'History': {c: history, }}
-                #print(gameData, gameData.items())
-                time.sleep(1)
-        else:
-            if c not in gameData[code]["Players"]:
-                gameData[code]["Players"].append(c)
-                playerIndex = 1
-
-            print("Get boat time")
-            boatTime = bool(int.from_bytes(c.recv(1)))
-            #print(boatTime)
-            print("Get size")
-            size = int(c.recv(64))
-            print("Send recieved")
-            c.send(bytes("Recieved", "utf-8"))
-            #print(size)
-            print("Get raw")
-            raw = c.recv(size)
-            if size > 40:
-                print("image")
-                nparr = np.frombuffer(raw, np.uint8)
-                img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                #print(img)
-                try:
-                    if boatTime:
-                        print("boat time")
-                        toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
-                        if toSend in gameData[code]["Boats"].values():
-                            toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
-                        gameData[code]["Boats"][c] = toSend
-                        #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
-                    else:
-                        print("Shot")
-                        toSend = tShots.pop(0)
-                        #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
-                        history[toSend[0]][toSend[1]] = 1
-                        gameData[code]["History"][c] = history
-                except:
-                    print("Exception")
-                    #c.close()
-                    pass
-                #print(gameData.items())
-                #print(type(gameData[code]["Boats"]))
-                #print(np.array(toSend).tolist())
-                print("Send toSend")
-                c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
-                #break
-
-                if len(gameData[code]["Players"]) == 2 and enemy is None:
-                    print("Enemy none")
-                    enemy = gameData[code]["Players"][(1+playerIndex)%2]
-                    if playerIndex == 1:
-                        print("Get enemy boats")
-                        c.send(bytes(json.dumps(gameData[code]["Boats"][enemy]), "utf-8"))
-                if enemy is not None:
-                    print("send to enemy")
-                    enemy.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
+        try:
+            code = str(c.recv(6), "utf-8")
+            print(code)
+            if code == '\x00':
+                with lock:
+                    while code == '\x00' or code in gameID:
+                        code = ''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
+                    gameID.append(code)
+                    c.send(bytes(code, "utf-8"))
+                    gameData[code] = {'Players': [c], 'Boats': {c: [], }, 'History': {c: history, }}
+                    #print(gameData, gameData.items())
+                    time.sleep(1)
             else:
-                print(str(raw, "utf-8"))
-                c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
-                #break
+                if c not in gameData[code]["Players"]:
+                    gameData[code]["Players"].append(c)
+                    playerIndex = 1
+
+                #print("Get boat time")
+                boatTime = bool(int.from_bytes(c.recv(1)))
+                #print(boatTime)
+                #print("Get size")
+                size = int(c.recv(64))
+                #print("Send recieved")
+                c.send(bytes("Recieved", "utf-8"))
+                #print(size)
+                #print("Get raw")
+                raw = c.recv(size)
+                if size > 40:
+                    #print("image")
+                    nparr = np.frombuffer(raw, np.uint8)
+                    img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+                    #print(img)
+                    try:
+                        if boatTime:
+                            print("boat time")
+                            toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                            if toSend in gameData[code]["Boats"].values():
+                                toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
+                            gameData[code]["Boats"][c] = toSend
+                            #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
+                        else:
+                            print("Shot")
+                            toSend = tShots.pop(0)
+                            #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
+                            history[toSend[0]][toSend[1]] = 1
+                            gameData[code]["History"][c] = history
+                    except:
+                        print("Exception")
+                        #c.close()
+                        pass
+                    #print(gameData.items())
+                    #print(type(gameData[code]["Boats"]))
+                    #print(np.array(toSend).tolist())
+                    #print("Send toSend")
+                    c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
+                    #break
+
+                    if len(gameData[code]["Players"]) == 2 and enemy is None:
+                        #print("find enemy")
+                        enemy = gameData[code]["Players"][(1+playerIndex)%2]
+                        if playerIndex == 1:
+                            #print("Get enemy boats")
+                            c.send(bytes(json.dumps(gameData[code]["Boats"][enemy]), "utf-8"))
+                    if enemy is not None:
+                        #print("send to enemy")
+                        enemy.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
+                else:
+                    print(str(raw, "utf-8"))
+                    c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
+                    #break
+        except:
+            break
+    with lock:
+        if code in gameID or code in gameData:
+            for i in gameData[code]["Players"]:
+                i.close()
+                print("Closed connection")
+            gameData.pop(code)
+            gameID.pop(code)
     #c.close()
     print("Done!")
 
 def matchingPlayers(c, addr):
-    global gameID
     while True:
         code = str(c.recv(6), "utf-8")
         print(code)
         with lock:
-            if code in gameID:
+            if code in gameID and len(gameData[code]["Players"]) < 2:
                 print("game exist")
                 c.send(int.to_bytes(1))
             else:
-                print("game not exist")
+                print("game doesn't exist or is full")
                 c.send(int.to_bytes(0))
         return
 

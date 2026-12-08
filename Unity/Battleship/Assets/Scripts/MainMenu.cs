@@ -48,11 +48,7 @@ public class MainMenu : MonoBehaviour
 
 					client.Send(new byte[] { Convert.ToByte(true) });
 
-					print("meow1");
-
 					client.Send(Encoding.UTF8.GetBytes(ReqData.gameID.ToString()));
-
-					print("meow2");
 
 					byte[] recieved = new byte[1];
 
@@ -86,7 +82,7 @@ public class MainMenu : MonoBehaviour
 
 	IEnumerator NotFound(TextMeshProUGUI textBox)
 	{
-		textBox.SetText("Invalid code");
+		textBox.SetText("Game not found or full");
 		textBox.fontStyle = FontStyles.Bold | FontStyles.Italic;
 		yield return new WaitForSeconds(2);
 		textBox.fontStyle = FontStyles.Italic;
