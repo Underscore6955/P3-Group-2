@@ -15,7 +15,7 @@ public class MainMenu : MonoBehaviour
 
 	public void Awake()
 	{
-		ReqData.addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+		ReqData.addr = IPAddress.Parse("10.199.163.207");
 	}
 
 	public void StartGame()
