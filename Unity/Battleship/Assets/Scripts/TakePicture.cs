@@ -6,7 +6,7 @@ public class TakePicture : MonoBehaviour
     WebCamTexture webcam;
 	CanvasGroup canvas;
 	ReqData reqData;
-	public bool hostTurn = true;
+	public Image button;
 
 	public RawImage camView;
 
@@ -25,7 +25,7 @@ public class TakePicture : MonoBehaviour
 
 	public void TakePic()
 	{
-		print($"if: {webcam.isPlaying || canvas.alpha > 0.1}, webcam playing: {webcam.isPlaying}, texture: {camView.texture}, alpha: {canvas.alpha}");
+		//print($"if: {webcam.isPlaying || canvas.alpha > 0.1}, webcam playing: {webcam.isPlaying}, texture: {camView.texture}, alpha: {canvas.alpha}");
 		if (webcam.isPlaying || canvas.alpha > 0.1)
 		{
 			Texture2D toSend = new Texture2D(webcam.width, webcam.height);
@@ -55,5 +55,10 @@ public class TakePicture : MonoBehaviour
 			webcam.Play();
 			canvas.alpha = 1;
 		}
+	}
+
+	public void SwitchTurn()
+	{
+		button.enabled = !button.enabled;
 	}
 }

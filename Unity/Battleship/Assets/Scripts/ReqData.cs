@@ -12,28 +12,33 @@ using UnityEngine;
 
 public class ReqData : MonoBehaviour
 {
-    ShipReader shipReader;
-    BoardState boardState;
-    Spawnboats spawnBoats;
+    //ShipReader shipReader;
+    public BoardState boardState;
+    public BoardState enemy;
+    byte[] recieved = new byte[1024];
+    //Spawnboats spawnBoats;
     TakePicture takePic;
+    bool boatTime = true;
     
-    public string gameID;
+    [SerializeField] public static string gameID;
     Socket client = null;
-    public bool host = false;
+
+	public List<Vector2Int> dummy = new List<Vector2Int>();
 
 	private void Awake()
 	{
-        shipReader = GetComponent<ShipReader>();
-        boardState = FindAnyObjectByType<BoardState>();
-        spawnBoats = FindAnyObjectByType<Spawnboats>();
+        //shipReader = GetComponent<ShipReader>();
+        boardState = GetComponentInChildren<BoardState>();
+        //spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
-        if (host) HostServer();
+        if (string.IsNullOrEmpty(gameID)) HostServer();
 	}
 
 	//Changes to match the format used in ShipReader
 	public List<List<Vector2Int>> GetShips(List<List<List<int>>> list)
     {
         List<List<Vector2Int>> test = new();
+        dummy.Clear();
         foreach (List<List<int>> i in list)
         {
             List<Vector2Int> val = new();
@@ -43,15 +48,13 @@ public class ReqData : MonoBehaviour
                 if ((1 + j) % 2 == 0)
                 {
                     test.Add(val);
-                    dummy = val;
+                    dummy.AddRange(val);
                     val = new();
                 }
             }
         }
         return test;
     }
-    public List<Vector2Int> dummy = new List<Vector2Int>();
-    public List<Vector2Int> dummy2 = new List<Vector2Int>();
     public List<Vector2Int> GetShipsTemp(List<List<Vector2Int>> list)
     {
         List<Vector2Int> test = new();
@@ -89,18 +92,18 @@ public class ReqData : MonoBehaviour
             {
 				client = new Socket(addr.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
 				client.Connect(endPt);
+				client.Send(new byte[] { Convert.ToByte(false) });
 			}
             try
 			{
 				//client.Connect(endPt);
                 print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
-				byte[] recieved = new byte[64];
+				recieved = new byte[64];
 
 				client.Send(Encoding.UTF8.GetBytes(gameID.ToString()));
 				//print($"bool: {boat} to byte: {Convert.ToSByte(boat)}");
 				print($"script: {name}, sending: {img}, with the size of {img.Length}");
-                if (host) client.Send(new byte[] { Convert.ToByte(spawnBoats.transform.childCount <= 0) });
-                else client.Send(new byte[] { Convert.ToByte(true) });
+                client.Send(new byte[] { Convert.ToByte(boatTime) });
 				//print((spawnBoats.transform.childCount <= 0) + ": " + Convert.ToByte(spawnBoats.transform.childCount <= 0));
 				client.Send(Encoding.ASCII.GetBytes(img.Length.ToString()));
 
@@ -122,6 +125,8 @@ public class ReqData : MonoBehaviour
                     return;
                 }
 
+                if (boatTime) boatTime = false;
+				print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
 				(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
                 try
                 {
@@ -136,8 +141,11 @@ public class ReqData : MonoBehaviour
                 }
                 print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
                 sendDataToUnity(toReturn);
-                //return GetShips(data);
-            }
+
+                client.BeginReceive(recieved, 0, 1024, SocketFlags.None, AsyncResult, null);
+
+				//return GetShips(data);
+			}
             catch (Exception e)
             {
                 //client.Close();
@@ -149,13 +157,70 @@ public class ReqData : MonoBehaviour
 			print(e);
 		}
 	}
-    void sendDataToUnity((Vector2Int?, List<List<Vector2Int>>) data)
+
+    private void AsyncResult(IAsyncResult result)
     {
-        if (data.Item1 != null) boardState.Fire(data.Item1.Value);
+        int byteRecieved = client.EndReceive(result);
+		print(byteRecieved);
+
+		if (byteRecieved <= 0) return;
+
+		print("async result");
+		byte[] recData = new byte[byteRecieved];
+        Buffer.BlockCopy(recieved, 0, recData, 0, byteRecieved);
+
+		print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
+		(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
+		try
+		{
+			print("try");
+			List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
+			toReturn.Item2 = GetShips(data);
+			print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+		}
+		catch
+		{
+			print("catch");
+			List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
+			toReturn.Item1 = new Vector2Int(data[0], data[1]);
+		}
+		print("send data");
+		sendDataToUnity(toReturn, enemy);
+	}
+
+    void sendDataToUnity((Vector2Int?, List<List<Vector2Int>>) data, BoardState board = null)
+    {
+        if (board == null) board = boardState;
+        if (data.Item1 != null)
+        {
+            if (board == boardState) board = enemy;
+            else board = boardState;
+            print("Firing");
+			ShotResult shot = board.Fire(data.Item1.Value);
+            switch (shot)
+            {
+                case ShotResult.Hit:
+                    print("hit!");
+                    break;
+                case ShotResult.Miss:
+                    print("Missed!");
+                    break;
+                case ShotResult.AlreadyShot:
+                    print("Already Shot there!");
+                    break;
+                case ShotResult.Invalid:
+                    print("Invalid!");
+                    break;
+                default:
+                    print("BWAAAAA");
+                    break;
+            }
+
+		}
         if (data.Item2 != null && data.Item2.Count > 0)
 		{
-			print(boardState);
-			boardState.SetShips(data.Item2);
+            print("Setting boats");
+			board.SetShips(data.Item2);
 		}
     }
 
@@ -173,9 +238,11 @@ public class ReqData : MonoBehaviour
 				client.Connect(endPt);
 				print($"Socket connected to: {client.RemoteEndPoint.ToString()}, by {name}");
 
+				client.Send(new byte[] { Convert.ToByte(false) });
+
 				client.Send(new byte[] { Convert.ToByte(0) });
 
-				byte[] recieved = new byte[64];
+				recieved = new byte[64];
 
 				int byteRecieved = client.Receive(recieved);
 
@@ -186,10 +253,6 @@ public class ReqData : MonoBehaviour
 				try
 				{
 					gameID = Encoding.UTF8.GetString(recieved, 0, byteRecieved);
-                    foreach (ReqData i in FindObjectsByType<ReqData>())
-                    {
-                        i.gameID = gameID;
-                    }
 				}
                 catch
                 {

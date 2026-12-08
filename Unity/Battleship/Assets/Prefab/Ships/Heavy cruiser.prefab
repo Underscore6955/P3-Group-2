@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 135901579185500194}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.23, y: 2.58, z: -1.83}
+  m_LocalPosition: {x: 20.03, y: 0.53, z: -1.83}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56,7 +56,7 @@ Transform:
   m_GameObject: {fileID: 4605863642150932821}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.23, y: 2.58, z: 3.25}
+  m_LocalPosition: {x: 20.03, y: 0.53, z: 3.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -87,7 +87,7 @@ Transform:
   m_GameObject: {fileID: 5316602003669726132}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14.75, y: 2.58, z: -1.83}
+  m_LocalPosition: {x: -20.689999, y: 0.53, z: -1.83}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -118,7 +118,7 @@ Transform:
   m_GameObject: {fileID: 5928942046299622176}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14.75, y: 2.58, z: 3.25}
+  m_LocalPosition: {x: -20.69, y: 0.53, z: 3.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -487,6 +487,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b89e5c191c7efda4ab5b9db5669c12cb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7350382930388161560}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b89e5c191c7efda4ab5b9db5669c12cb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 342151431754229465}
   m_SourcePrefab: {fileID: 100100000, guid: b89e5c191c7efda4ab5b9db5669c12cb, type: 3}
 --- !u!4 &1214958301111417673 stripped
 Transform:
@@ -523,7 +526,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 0
+  m_Constraints: 42
   m_CollisionDetection: 0
 --- !u!114 &7350382930388161560
 MonoBehaviour:
@@ -546,3 +549,24 @@ MonoBehaviour:
   springStrength: 30
   dampingRatio: 1
   surfaceDampingDistance: 1.5
+--- !u!65 &342151431754229465
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1988258489429402099}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 39.78748, y: 5.989348, z: 5.2132416}
+  m_Center: {x: 0.63703346, y: 2.1278098, z: 0.73052216}

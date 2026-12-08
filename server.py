@@ -52,8 +52,9 @@ def acceptedClient(c, addr):
     global gameID, gameData
     print("Connected with: ", addr)
     history = np.zeros((10,10))
+    playerIndex = 0
+    enemy = None
     while True:
-        print("meow1", lock.__getstate__)
         code = str(c.recv(6), "utf-8")
         print(code)
         if code == '\x00':
@@ -62,12 +63,14 @@ def acceptedClient(c, addr):
                     code = ''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
                 gameID.append(code)
                 c.send(bytes(code, "utf-8"))
-                gameData[code] = {'Players': [c], 'Boats': {c: False, }, 'History': {c: False, }}
+                gameData[code] = {'Players': [c], 'Boats': {c: [], }, 'History': {c: history, }}
                 #print(gameData, gameData.items())
                 time.sleep(1)
         else:
             if c not in gameData[code]["Players"]:
                 gameData[code]["Players"].append(c)
+                playerIndex = 1
+
             boatTime = bool(int.from_bytes(c.recv(1)))
             #print(boatTime)
             size = int(c.recv(64))
@@ -80,22 +83,32 @@ def acceptedClient(c, addr):
                 #print(img)
                 try:
                     if boatTime:
-                        toSend = [[[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                        toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                        if toSend in gameData[code]["Boats"].values():
+                            toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
                         gameData[code]["Boats"][c] = toSend
                         #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
                     else:
-                        toSend = [2, 2]
+                        toSend = [1, 1]
                         #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except:
                     #c.close()
                     pass
-                print(gameData.items())
+                #print(gameData.items())
                 #print(type(gameData[code]["Boats"]))
                 #print(np.array(toSend).tolist())
                 c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
                 #break
+
+                if len(gameData[code]["Players"]) == 2 and enemy is None:
+                    enemy = gameData[code]["Players"][(1+playerIndex)%2]
+                    if playerIndex == 1:
+                        c.send(bytes(json.dumps(gameData[code]["Boats"][enemy]), "utf-8"))
+                if enemy is not None:
+                    print("send to enemy")
+                    enemy.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
             else:
                 print(str(raw, "utf-8"))
                 c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
@@ -103,11 +116,31 @@ def acceptedClient(c, addr):
     #c.close()
     print("Done!")
 
+def matchingPlayers(c, addr):
+    global gameID
+    while True:
+        code = str(c.recv(6), "utf-8")
+        print(code)
+        with lock:
+            if code in gameID:
+                print("game exist")
+                c.send(int.to_bytes(1))
+            else:
+                print("game not exist")
+                c.send(int.to_bytes(0))
+        return
+
 if __name__ == "__main__":
     while True:
-        print("started server")
         client, address = s.accept()
+        with lock:
+            check = bool(int.from_bytes(client.recv(1)))
+            print(check)
+            if check:
+                thread = threading.Thread(target=matchingPlayers, args=(client, address))
+            else:
+                thread = threading.Thread(target=acceptedClient, args=(client, address))
+            time.sleep(1)
         #args must be separate, if its written in the target it'll execute the function in main thread instead!
-        thread = threading.Thread(target=acceptedClient, args=(client, address))
         thread.start()
 
