@@ -16,11 +16,12 @@ using UnityEngine;
 
 public class ReqData : MonoBehaviour
 {
-    //ShipReader shipReader;
-    public BoardState boardState;
-    public BoardState enemy;
-    //Spawnboats spawnBoats;
-    TakePicture takePic;
+	//ShipReader shipReader;
+	[SerializeField] BoardState boardState;
+	[SerializeField] BoardState enemy;
+	ParticleSpawner effects;
+	//Spawnboats spawnBoats;
+	[SerializeField] TakePicture takePic;
     bool boatTime = true;
 	public bool host = false;
     
@@ -35,6 +36,7 @@ public class ReqData : MonoBehaviour
 	{
         //shipReader = GetComponent<ShipReader>();
         boardState = GetComponentInChildren<BoardState>();
+		effects = FindAnyObjectByType<ParticleSpawner>();
         //spawnBoats = FindAnyObjectByType<Spawnboats>();
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
@@ -235,9 +237,23 @@ public class ReqData : MonoBehaviour
         {
             if (board == boardState) board = enemy;
             else board = boardState;
-            //print("Firing");
-			ShotResult shot = board.Fire(data.Item1.Value);
-            /*switch (shot)
+			//print("Firing");
+			Vector2Int coords = data.Item1.Value;
+			ShotResult shot = board.Fire(coords);
+			if (board == enemy || effects == null) return;
+			switch (shot)
+			{
+				case ShotResult.Hit:
+					effects.SpawnHit(board.grid.CellToWorld(coords.x, coords.y));
+					break;
+				case ShotResult.Miss:
+					effects.SpawnMiss(board.grid.CellToWorld(coords.x, coords.y));
+					break;
+				default:
+					print(shot.HumanName());
+					break;
+			}
+			/*switch (shot)
             {
                 case ShotResult.Hit:
                     print("hit!");

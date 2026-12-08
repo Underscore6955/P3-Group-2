@@ -14,7 +14,7 @@ public class ClickToFire : MonoBehaviour
 
     void Start()
     {
-        var sound = FindObjectOfType<BackgroundSound>();
+        var sound = FindAnyObjectByType<BackgroundSound>();
         board.AllShipsSunk += sound.PlayVictorySound;
         playerBoard.AllShipsSunk += sound.PlayLoseSound;
     }

@@ -59,31 +59,6 @@ public class BoardState : MonoBehaviour
 			visual.ShowShips(ships);
 	}
 
-	/*public void SetShips(List<List<Vector2Int>> shipList)
-    {
-        ships = new bool[grid.width, grid.height];
-        spawnBoats?.SetBoats(shipList);
-        if (shipList != null)
-        {
-            foreach (List<Vector2Int> ship in shipList)
-            {
-                bool[,] filledShip = fillShip(ship);
-
-                for (int i = 0; i < grid.height; i++)
-                {
-                    for (int j = 0; j < grid.width; j++)
-                    {
-                        bool state = ships[i, j] || filledShip[i, j];
-						ships[i, j] = state;
-						if (state) shipCellsLeft += 1;
-                    }
-                }
-            }
-        }
-
-        if (visual != null)
-            visual.ShowShips(ships);
-    }*/
     public bool[,] fillShip(List<Vector2Int> ship)
     {
         bool[,] toReturn = new bool[grid.width, grid.height];

@@ -54,7 +54,7 @@ print(host, port)
 s.listen()
 
 def acceptedClient(c, addr):
-    global gameID, gameData
+    global gameID, gameData, tShots
     print("Connected with: ", addr)
     history = np.zeros((10,10))
     playerIndex = 0
@@ -102,7 +102,7 @@ def acceptedClient(c, addr):
                             #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
                         else:
                             print("Shot")
-                            toSend = tShots.pop(0)
+                            with lock: toSend = tShots.pop(0)
                             #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
                             history[toSend[0]][toSend[1]] = 1
                             gameData[code]["History"][c] = history
@@ -139,6 +139,7 @@ def acceptedClient(c, addr):
                 print("Closed connection")
             gameData.pop(code)
             gameID.pop(code)
+            tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2]]
     #c.close()
     print("Done!")
 
