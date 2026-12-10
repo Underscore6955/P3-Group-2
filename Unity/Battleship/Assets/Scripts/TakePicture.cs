@@ -24,6 +24,10 @@ public class TakePicture : MonoBehaviour
 		reqData = FindAnyObjectByType<ReqData>();
 		if (button == null) button = FindAnyObjectByType<Button>().gameObject;
 		buttonText = button.GetComponentInChildren<TextMeshProUGUI>();
+	}
+
+	private void Start()
+	{
 		TakePic();
 	}
 

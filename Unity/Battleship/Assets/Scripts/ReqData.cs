@@ -1,17 +1,12 @@
 using Newtonsoft.Json;
-using NUnit.Framework;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 using TMPro;
-using TreeEditor;
 using Unity.VisualScripting;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 public class ReqData : MonoBehaviour
@@ -250,7 +245,6 @@ public class ReqData : MonoBehaviour
 					effects.SpawnMiss(board.grid.CellToWorld(coords.x, coords.y));
 					break;
 				default:
-					print(shot.HumanName());
 					break;
 			}
 			/*switch (shot)
