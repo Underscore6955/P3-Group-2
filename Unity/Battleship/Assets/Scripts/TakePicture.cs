@@ -1,5 +1,7 @@
+using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class TakePicture : MonoBehaviour
@@ -9,6 +11,9 @@ public class TakePicture : MonoBehaviour
 	ReqData reqData;
 	[SerializeField] GameObject button;
 	TextMeshProUGUI buttonText;
+	[SerializeField] TextMeshProUGUI destroyed;
+	[SerializeField] GameObject endScreen;
+	[SerializeField] TextMeshProUGUI endText;
 
 	public RawImage camView;
 
@@ -28,6 +33,7 @@ public class TakePicture : MonoBehaviour
 
 	private void Start()
 	{
+		endScreen.SetActive(false);
 		TakePic();
 	}
 
@@ -46,16 +52,6 @@ public class TakePicture : MonoBehaviour
 			canvas.alpha = 0;
 
 			reqData.SendImg(toSend);
-
-			/*foreach (ReqData i in FindObjectsByType<ReqData>())
-			{
-				if (i.host == hostTurn)
-				{
-					i.SendImg(toSend);
-					hostTurn = !hostTurn;
-					break;
-				}
-			}*/
 		}
 		else
 		{
@@ -70,5 +66,26 @@ public class TakePicture : MonoBehaviour
 		print("swap, show button: " + show);
 		button.SetActive(show);
 		if (show && buttonText.text != "Click to fire") buttonText.SetText("Click to fire");
+	}
+
+	public void DestroyedShip()
+	{
+		destroyed.text = (1 + char.GetNumericValue(destroyed.text[0])) + " enemy ships destroyed";
+	}
+
+	public void WonGame() => EndGame("You won!");
+	public void LostGame() => EndGame("You lost!");
+
+	void EndGame(string text)
+	{
+		print("meow?");
+		button.SetActive(false);
+		endScreen.SetActive(true);
+		endText.text = text;
+	}
+
+	public void MainMenu()
+	{
+		SceneManager.LoadScene("MainMenu");
 	}
 }

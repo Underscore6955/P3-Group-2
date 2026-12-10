@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
 using UnityEngine;
 
 public enum CellState { Unknown, Miss, Hit }
@@ -18,9 +21,10 @@ public class GridVisual : MonoBehaviour
     Renderer[,] tiles;
     MaterialPropertyBlock block;
     Material tileMaterial;
-    bool[,] ships;
-    CellState[,] states;
-    bool showShips = true;
+	//bool[,] ships;
+	List<Vector2Int> boats = new();
+	CellState[,] states;
+    [SerializeField] bool showShips = true;
 
     void Start()
     {
@@ -74,22 +78,34 @@ public class GridVisual : MonoBehaviour
         RenderCell(x, y);
     }
 
-    public void ShowShips(bool[,] ships)
+    public void ShowShips(List<Vector2Int> boats)//bool[,] ships)
     {
-        if (ships == null)
+        if (boats == null || tiles == null)
             return;
 
-        this.ships = (bool[,])ships.Clone();
-        RenderAll();
+        this.boats.AddRange(boats);
+
+		for (int x = 0; x < grid.width; x++)
+			for (int y = 0; y < grid.height; y++)
+				RenderCell(x, y);
+		//RenderAll();
+	}
+
+    public void SinkShip(List<Vector2Int> ship)
+	{
+		foreach (Vector2Int i in ship)
+        {
+            tiles[i.x, i.y].GetComponentsInChildren<RectTransform>().Last().Rotate(180, 0, 0, Space.Self);
+		}
     }
 
     public void SetShipsVisible(bool visible)
     {
         showShips = visible;
-        RenderAll();
+        //RenderAll();
     }
 
-    void RenderAll()
+	/*void RenderAll()
     {
         if (tiles == null)
             return;
@@ -97,21 +113,21 @@ public class GridVisual : MonoBehaviour
         for (int x = 0; x < grid.width; x++)
         for (int y = 0; y < grid.height; y++)
             RenderCell(x, y);
-    }
+    }*/
 
-    void RenderCell(int x, int y)
+	void RenderCell(int x, int y)
     {
         if (tiles == null)
             return;
 
-        CellState state = states[x, y];
+		CellState state = states[x, y];
         Color color = state == CellState.Hit ? hitColor
-                    : state == CellState.Miss ? missColor
-                    : showShips && ships != null && ships[x, y] ? shipColor
-                    : unknownColor;
+                : state == CellState.Miss ? missColor
+                : showShips && boats != null && boats.Contains(new Vector2Int(x, y)) ? shipColor
+                : unknownColor;
 
-        tiles[x, y].GetPropertyBlock(block);
-        block.SetColor("_BaseColor", color); // URP. Use "_Color" for built-in pipeline
-        tiles[x, y].SetPropertyBlock(block);
+		tiles[x, y].GetPropertyBlock(block);
+		block.SetColor("_BaseColor", color); // URP. Use "_Color" for built-in pipeline
+		tiles[x, y].SetPropertyBlock(block);
     }
 }

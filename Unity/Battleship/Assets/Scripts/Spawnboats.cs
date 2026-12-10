@@ -1,14 +1,16 @@
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class Spawnboats : MonoBehaviour
 {
     [SerializeField] BattleGrid grid;
     [SerializeField] private Dictionary<GameObject, int> ships = new Dictionary<GameObject, int>();
+	Dictionary<List<Vector2Int>, GameObject> spawnedShips = new Dictionary<List<Vector2Int>, GameObject>();
 
 	private void Start()
 	{
+        spawnedShips = new();
 		if (grid == null)
             grid = GetComponent<BattleGrid>();
 	}
@@ -38,6 +40,7 @@ public class Spawnboats : MonoBehaviour
         curBoat.transform.position = FindBoatLoc(boat);
         curBoat.transform.eulerAngles = FindBoatRotation(boat);
         curBoat.transform.SetParent(null);
+        spawnedShips.Add(boat, curBoat);
     }
     public static int BoatSize(List<Vector2Int> boat)
     {
@@ -54,4 +57,28 @@ public class Spawnboats : MonoBehaviour
     {
         return new Vector3(0, ((Mathf.Abs(boat[0][0] - boat[1][0]) > Mathf.Abs(boat[0][1] - boat[1][1])) ? 0 : 90), 0);
     }
+
+    public void CheckShips(Vector2Int hit)
+    {
+        print("null?" + spawnedShips == null);
+		foreach (KeyValuePair<List<Vector2Int>, GameObject> i in spawnedShips)
+        {
+            print("contains? " + i.Key.Contains(hit));
+            if (i.Key.Contains(hit))
+            {
+                i.Key.Remove(hit);
+				print("list length 0? " + (i.Key.Count <= 0));
+				if (i.Key.Count <= 0) StartCoroutine(SinkShip(i));
+                return;
+            }
+        }
+	}
+
+    IEnumerator SinkShip(KeyValuePair<List<Vector2Int>, GameObject> ship)
+	{
+        ship.Value.GetComponentInChildren<Rigidbody>().mass = 250;
+        yield return new WaitForSeconds(5);
+		Destroy(ship.Value);
+		spawnedShips.Remove(ship.Key);
+	}
 }

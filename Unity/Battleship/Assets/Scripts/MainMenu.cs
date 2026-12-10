@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField] private string gameplaySceneName = "Battelship water test";
+    [SerializeField] private string gameplaySceneName = "PythonConnectTest";
 	[SerializeField] BackgroundSound backgroundSound;
 	TMP_InputField input = null;
 
