@@ -9,9 +9,9 @@ public class GridVisual : MonoBehaviour
 {
     const string CullProperty = "_Cull";
 
-    public BattleGrid grid;          // the script from before
-    public GameObject tilePrefab;    // a Quad (see below)
-    public float heightOffset = 0.3f; // set this above your wave height
+    public BattleGrid grid;          
+    public GameObject tilePrefab;    
+    public float heightOffset = 0.3f; 
 
     public Color unknownColor = new Color(1, 1, 1, 0.1f);
     public Color missColor    = new Color(0.6f, 0.8f, 1f, 0.5f);
