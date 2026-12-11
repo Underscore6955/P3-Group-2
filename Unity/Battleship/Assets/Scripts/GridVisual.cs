@@ -14,13 +14,15 @@ public class GridVisual : MonoBehaviour
     public float heightOffset = 0.3f; 
 
     public Color unknownColor = new Color(1, 1, 1, 0.1f);
-    public Color missColor    = new Color(0.6f, 0.8f, 1f, 0.5f);
-    public Color hitColor     = new Color(1f, 0.2f, 0.2f, 0.6f);
+    public Material missMaterial;
+    public Material hitMaterial;
     public Color shipColor = new Color(0.2f, 1f, 0.3f, 0.6f);
 
     Renderer[,] tiles;
     MaterialPropertyBlock block;
     Material tileMaterial;
+    Material missTileMaterial;
+    Material hitTileMaterial;
 	//bool[,] ships;
 	List<Vector2Int> boats = new();
 	CellState[,] states;
@@ -47,6 +49,16 @@ public class GridVisual : MonoBehaviour
             tileMaterial.SetFloat(CullProperty, (float)UnityEngine.Rendering.CullMode.Off);
         }
 
+        if (missMaterial == null)
+            Debug.LogError("Assign a miss material to GridVisual.", this);
+        else
+            missTileMaterial = CreateTileMaterial(missMaterial);
+
+        if (hitMaterial == null)
+            Debug.LogError("Assign a hit material to GridVisual.", this);
+        else
+            hitTileMaterial = CreateTileMaterial(hitMaterial);
+
         block = new MaterialPropertyBlock();
         tiles = new Renderer[grid.width, grid.height];
         states = new CellState[grid.width, grid.height];
@@ -70,6 +82,18 @@ public class GridVisual : MonoBehaviour
     {
         if (tileMaterial != null)
             Destroy(tileMaterial);
+        if (missTileMaterial != null)
+            Destroy(missTileMaterial);
+        if (hitTileMaterial != null)
+            Destroy(hitTileMaterial);
+    }
+
+    Material CreateTileMaterial(Material source)
+    {
+        Material instance = new Material(source);
+        if (instance.HasProperty(CullProperty))
+            instance.SetFloat(CullProperty, (float)UnityEngine.Rendering.CullMode.Off);
+        return instance;
     }
 
     public void SetState(int x, int y, CellState state)
@@ -121,13 +145,26 @@ public class GridVisual : MonoBehaviour
             return;
 
 		CellState state = states[x, y];
-        Color color = state == CellState.Hit ? hitColor
-                : state == CellState.Miss ? missColor
-                : showShips && boats != null && boats.Contains(new Vector2Int(x, y)) ? shipColor
-                : unknownColor;
+		Material stateMaterial = state == CellState.Hit ? hitTileMaterial
+		        : state == CellState.Miss ? missTileMaterial
+		        : null;
 
+		if (state == CellState.Hit || state == CellState.Miss)
+		{
+		    if (stateMaterial == null)
+		        return;
+
+		    tiles[x, y].SetPropertyBlock(null);
+		    tiles[x, y].sharedMaterial = stateMaterial;
+		    return;
+		}
+
+		tiles[x, y].sharedMaterial = tileMaterial;
+		Color color = showShips && boats != null && boats.Contains(new Vector2Int(x, y))
+		        ? shipColor
+		        : unknownColor;
 		tiles[x, y].GetPropertyBlock(block);
-		block.SetColor("_BaseColor", color); // URP. Use "_Color" for built-in pipeline
+		block.SetColor("_BaseColor", color);
 		tiles[x, y].SetPropertyBlock(block);
     }
 }
