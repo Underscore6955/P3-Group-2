@@ -14,6 +14,7 @@ public class TakePicture : MonoBehaviour
 	[SerializeField] TextMeshProUGUI destroyed;
 	[SerializeField] GameObject endScreen;
 	[SerializeField] TextMeshProUGUI endText;
+	[SerializeField] TextMeshProUGUI waitText;
 
 	public RawImage camView;
 
@@ -29,6 +30,7 @@ public class TakePicture : MonoBehaviour
 		reqData = FindAnyObjectByType<ReqData>();
 		if (button == null) button = FindAnyObjectByType<Button>().gameObject;
 		buttonText = button.GetComponentInChildren<TextMeshProUGUI>();
+		waitText = button.GetComponentInParent<TextMeshProUGUI>();
 	}
 
 	private void Start()
@@ -61,6 +63,11 @@ public class TakePicture : MonoBehaviour
 		}
 	}
 
+	public void WaitingText(string text)
+	{
+		waitText.text = text;
+	}
+
 	public void SwitchTurn(bool show, string text)
 	{
 		print("swap, show button: " + show);
@@ -78,8 +85,8 @@ public class TakePicture : MonoBehaviour
 
 	void EndGame(string text)
 	{
-		print("meow?");
 		button.SetActive(false);
+		waitText.gameObject.SetActive(false);
 		endScreen.SetActive(true);
 		endText.text = text;
 	}

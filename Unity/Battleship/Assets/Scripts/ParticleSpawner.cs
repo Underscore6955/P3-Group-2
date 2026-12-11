@@ -9,6 +9,8 @@ public class ParticleSpawner : MonoBehaviour
     [SerializeField] ParticleSystem smokeEffectPrefab;
     [SerializeField] AudioClip splashSound;
     [SerializeField] AudioClip hitSound;
+    [SerializeField] AudioClip radarHitSound;
+    [SerializeField] AudioClip radarMissSound;
     [SerializeField] float heightOffset = 0.3f;
     [SerializeField, Range(0f, 1f)] float splashVolume = 1f;
     [SerializeField, Range(0f, 1f)] float hitVolume = 1f;
@@ -37,9 +39,15 @@ public class ParticleSpawner : MonoBehaviour
             SpawnEffect(smokeEffectPrefab, position, true, "Smoke effect");
 
         splashAudioSource.PlayOneShot(hitSound, hitVolume);
-    }
+	}
 
-    void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName)
+	public void RadarSound(bool hit)
+	{
+        if (hit) splashAudioSource.PlayOneShot(radarHitSound, hitVolume / 1.5f);
+        else splashAudioSource.PlayOneShot(radarMissSound, splashVolume / 1.5f);
+	}
+
+	void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName)
     {
         ParticleSystem effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation);
         ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();

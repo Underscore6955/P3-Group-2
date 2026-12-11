@@ -2141,7 +2141,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BackgroundSound
   startSound: {fileID: 8300000, guid: 09f1a3ab311c64348b4645cc51763dfa, type: 3}
-  battleSound: {fileID: 8300000, guid: e9568b6552f1bfa43a32d300f2fee42c, type: 3}
+  battleSound: {fileID: 8300000, guid: 7c3589265f9d5ae4185e57254df3ccb6, type: 3}
   victorySound: {fileID: 8300000, guid: 1468cd9cf59379c4da72c040b968ea48, type: 3}
   loseSound: {fileID: 8300000, guid: f35a7ad745fd8fd4d90e6523174fcba3, type: 3}
   seaqullSound: {fileID: 8300000, guid: 1fb4d8df6eee63c41ae48206ff1eadf6, type: 3}
@@ -2160,7 +2160,7 @@ AudioSource:
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
   m_Volume: 1
-  m_Pitch: 1
+  m_Pitch: 0.9
   Loop: 0
   Mute: 0
   Spatialize: 0

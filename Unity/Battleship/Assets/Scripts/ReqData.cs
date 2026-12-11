@@ -235,17 +235,22 @@ public class ReqData : MonoBehaviour
 			//print("Firing");
 			Vector2Int coords = data.Item1.Value;
 			ShotResult shot = board.Fire(coords);
-			if (board == enemy || effects == null) return;
+			if (effects == null) return;
+			if (board == enemy)
+			{
+				effects.RadarSound(shot == ShotResult.Hit);
+				return;
+			}
 			switch (shot)
 			{
 				case ShotResult.Hit:
 					effects.SpawnHit(board.grid.CellToWorld(coords.x, coords.y));
-					break;
+					return;
 				case ShotResult.Miss:
 					effects.SpawnMiss(board.grid.CellToWorld(coords.x, coords.y));
-					break;
+					return;
 				default:
-					break;
+					return;
 			}
 			/*switch (shot)
             {
@@ -271,6 +276,7 @@ public class ReqData : MonoBehaviour
 		{
             //print("Setting boats");
 			board.SetShips(data.Item2);
+			if (board == enemy) takePic.WaitingText("Prepare for enemy fire...");
 		}
     }
 
@@ -304,6 +310,7 @@ public class ReqData : MonoBehaviour
 				{
 					gameID = Encoding.UTF8.GetString(recieved, 0, byteRecieved);
 					codeDisplay.text += gameID;
+					takePic.WaitingText("No enemy forces detected nearby. Waiting for signal...");
 				}
                 catch (Exception e)
                 {
