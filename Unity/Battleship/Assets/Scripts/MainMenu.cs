@@ -60,6 +60,7 @@ public class MainMenu : MonoBehaviour
 					if (BitConverter.ToBoolean(recieved, 0))
 					{
 						client.Close();
+						backgroundSound.PlayBattleSound();
 						SceneManager.LoadScene(gameplaySceneName);
 					}
 					else
@@ -79,6 +80,7 @@ public class MainMenu : MonoBehaviour
 				print(e);
 				return;
 			}
+			
 		}
 	}
 
