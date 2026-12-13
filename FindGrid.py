@@ -122,7 +122,7 @@ class GridAnalysis:
         input = BlobAnalysis().opening(input, 30)
         points = 0
         iters = 0
-        while points < 90 and iters < 5:
+        while points < 90 and iters < 10:
             if iters > 0:
                 input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5+iters,5+iters)))
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(4+iters,4+iters)))
@@ -212,37 +212,40 @@ class GridAnalysis:
         for i in range(0,len(grid)):
             pointsConnected = self.connectedPoints(grid, i, downVector, rightVector, image)
             cv2.putText(image,str(pointsConnected), grid[i][0],cv2.FONT_HERSHEY_COMPLEX,2,(0,255,0),2)
-            if (pointsConnected > 5):
+            if (pointsConnected >= 10):
                 outputGrid.append(grid[i])
             print(f"\rPoint {i} of {len(grid)} is connected to {pointsConnected} points", end="", flush=True)
         print()
+
         cv2.imshow("img", cv2.resize(image, None, fx=0.2,fy=0.2))
+        cv2.imwrite(f'{file.replace('Images', 'Results').replace('.jpg','')}_Connected.jpg', image)
         return outputGrid
-    started = 0
-    dummy = 0
     def connectedPoints(self, grid, i, downVector, rightVector, image):
         total = 0
         dir = (downVector, (-downVector[0], -downVector[1]), rightVector, (-rightVector[0], -rightVector[1]))
         for j in range(4):
             prevPoint = grid[i][0]
+            buffer = 0
             for k in range(0, 9):
+                if buffer > 3:
+                    break
+                closest = None
                 accepted = []
+                # if i == 60:
+                #     cv2.line(image,(int(grid[i][0][0]),int(grid[i][0][1])),(int(prevPoint[0]),int(prevPoint[1])),(0,0,255),20)
                 for l in range(0, len(grid)):
                     comparePoint = self.isConnected(j, grid[l][0], prevPoint, dir)
                     if comparePoint[1] is True:
                         accepted.append(comparePoint[0])
                 if len(accepted) > 0:
-                    closest = None
                     for point in accepted:
                         closest = point if closest is None or math.dist((prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1]), point) < math.dist((prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1]), closest) else closest
                     prevPoint = closest
                     total += 1
-                    break
+                    continue
                 else:
+                    buffer += 1
                     prevPoint = (prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1])
-                if self.started == 25:
-                     cv2.line(image,(int(grid[i][0][0]),int(grid[i][0][1])),(int(prevPoint[0]),int(prevPoint[1])),(0,0,255),20)
-        self.started += 1
         return (total)
     def isConnected(self, j, comparePoint, findPoint, dir):
         if self.comparePoints((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]),comparePoint,60):
@@ -264,9 +267,15 @@ class GridAnalysis:
                     comparePoint = (newGrid[i-1][j][0] + rightVector[0], newGrid[i-1][j][1] + rightVector[1])
                 else:
                     comparePoint = (newGrid[i][j-1][0] + downVector[0], newGrid[i][j-1][1] + downVector[1])
+                accepted = []
                 for point in grid:
-                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,45):
-                        newGrid[i][j] = (point[0][0], point[0][1])
+                    if self.comparePoints((point[0][0], point[0][1]), comparePoint,60):
+                        accepted.append((point[0][0], point[0][1]))
+                    if len(accepted) > 0:
+                        closest = None
+                        for point in accepted:
+                            closest = point if closest is None or math.dist((comparePoint[0] + dir[j][0],comparePoint[1] + dir[j][1]), point) < math.dist((comparePoint[0] + dir[j][0],comparePoint[1] + dir[j][1]), closest) else closest
+                        newGrid[i][j] = (closest[0], closest[1])
                         break
                 if newGrid[i][j] == None:
                     newGrid[i][j] = comparePoint
@@ -357,14 +366,15 @@ class StartAnalysis:
 if __name__ == '__main__':
     # GridAnalysis().startAnalysis(cv2.imread("./Test/Images/Background/grey.jpg"), 0)
     # cv2.waitKey(0)
-    img = cv2.imread("./Test/Images/Distance/very_close.jpg")
-    cv2.imshow("imgnocolor", cv2.resize(ImageAdjusting().fastThreshold(img,[[110,140,70,155,110,220]]), None, fx=0.2,fy=0.2))
-    anal = GridAnalysis().startAnalysis(img,0)
-    if anal[1] is not None:
-        cv2.imshow("imgcolor", cv2.resize(anal[1], None, fx=0.2,fy=0.2))
-    cv2.waitKey(0)
-    exit()
+    # img = cv2.imread("./Test/Images/Distance/very_close.jpg")
+    # cv2.imshow("imgnocolor", cv2.resize(ImageAdjusting().fastThreshold(img,[[110,140,70,155,110,220]]), None, fx=0.2,fy=0.2))
+    # anal = GridAnalysis().startAnalysis(img,0)
+    # if anal[1] is not None:
+    #     cv2.imshow("imgcolor", cv2.resize(anal[1], None, fx=0.2,fy=0.2))
+    # cv2.waitKey(0)
+    # exit()
     for folder in glob.glob(f'./Test/Images/*'):
+        folderName = folder
         for file in glob.glob(f'{folder}/*'):
             img = GridAnalysis().startAnalysis(cv2.imread(file), 0)[1]
             if img is None:
