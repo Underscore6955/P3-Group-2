@@ -2,8 +2,8 @@ import cv2
 import numpy
 import math
 import shapely
+import glob
 
-input = [cv2.imread("battleShip.jpg"), cv2.imread("battleShip2.jpg"), cv2.imread("newShip.jpg"),cv2.imread("newShip2.jpg"),]
 class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
@@ -53,7 +53,7 @@ class BlobAnalysis:
         image = cv2.dilate(image, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(20,20)))
         image = cv2.erode(image, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(60,60)))
         print("Opening finished")
-        return cv2.threshold(image, 0, 255, cv2.THRESH_BINARY)[1]
+        return image
     def findBlobs(self, image):
         analysis = cv2.connectedComponentsWithStats(image,4,cv2.CV_32S)
         return analysis
@@ -117,43 +117,51 @@ class GridAnalysis:
         print("Starting analysis...")
         output = input
         input = cv2.blur(input,(5,5))
-        input = ImageAdjusting().fastThreshold(input, [[121,140,75,135,150,200]])
+        input = ImageAdjusting().fastThreshold(input, [[110,140,70,155,110,220]])
         input = ImageAdjusting().convolute(input, 9)
         input = BlobAnalysis().opening(input, 30)
         points = 0
         iters = 0
-        while points < 85 and iters < 1:
+        while points < 90 and iters < 5:
             if iters > 0:
-                input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(40+iters*2,40+iters*2)))
-                input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(39+iters*2,39+iters*2)))
+                input = cv2.erode(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5+iters,5+iters)))
+                input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(4+iters,4+iters)))
             #UI really *really* doesn't like not being in main thread, it makes the program hang.
             #The server will never call this from a main thread, so I made it only run if this script is ran directly.
-            if __name__ == '__main__':
-                cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
             (grid, downVector, rightVector) = self.analyseImage(input)
+            if grid is None:
+                return (None, None)
             points = len(grid)
             iters+=1
         if __name__ == '__main__':
-            cv2.imshow(f'output {num}',cv2.resize(input, None, fx=0.2,fy=0.2))
+            cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
         output = self.drawLines(output, grid, downVector, rightVector)
-        grid = self.calcRemains(grid,self.findCorner(grid,downVector,rightVector),downVector,rightVector)
+        corner = self.findCorner(grid,downVector,rightVector)
+        if corner == None:
+            return (None, None)
+        grid = self.calcRemains(grid,corner,downVector,rightVector)
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
         if __name__ == '__main__':
             cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
         print("Finished")
-        return grid
+        return (grid, output)
     def analyseImage(self, image):
         analysis = BlobAnalysis().findBlobs(image)
         rawGrid = GridPoints().findGridPoints(analysis)
         (grid, downVector, rightVector) = self.findDist(rawGrid)
-        grid = self.eliminateOutsideGrid(grid, downVector, rightVector)
+        if grid is None:
+            return (None, None, None)
+        grid = self.eliminateOutsideGrid(grid, downVector, rightVector, image.copy())
         return (grid, downVector, rightVector)
     def findDist(self, rawGrid):
         (closest, totalDiffMax, totalDiffMin, totalLabels, diffX, diffY) = rawGrid
-        maxX, maxY = zip(*totalDiffMax)
-        minX, minY = zip(*totalDiffMin)
+        try:
+            maxX, maxY = zip(*totalDiffMax)
+            minX, minY = zip(*totalDiffMin)
+        except:
+            return (None, None, None)
         values = (maxX, maxY, minX, minY)
         averageDiff = [0,0,0,0]
         print("Finding vectors between points...")
@@ -187,45 +195,65 @@ class GridAnalysis:
         print("Finding top left corner...")
         curMin = None
         for point in range(0, len(grid)):
-            curMin = point if curMin == None or grid[point][0][0] + grid[point][0][1] < grid[curMin][0][0] + grid[curMin][0][1] else curMin
-        return (grid[curMin][0][0]- 20,grid[curMin][0][1])
-    def eliminateOutsideGrid(self,grid, downVector, rightVector):
+            if curMin == None or None in grid[curMin]:
+                curMin = point
+                continue
+            else:
+                curMin = point if grid[point][0][0] + grid[point][0][1] < grid[curMin][0][0] + grid[curMin][0][1] else curMin
+        try:
+            return (grid[curMin][0][0]- 20,grid[curMin][0][1])
+        except:
+            return None
+    def eliminateOutsideGrid(self,grid, downVector, rightVector, image):
         outputGrid = []
+        image = cv2.threshold(image, 0, 255, cv2.THRESH_BINARY)[1]
+        image = cv2.cvtColor(image,cv2.COLOR_GRAY2BGR)
         print("Eliminating points outside of grid...")
         for i in range(0,len(grid)):
-            # cv2.putText(image,str(self.connectedPoints(grid, i, downVector, rightVector, image)[0]), grid[i][0],cv2.FONT_HERSHEY_COMPLEX,2,(0,255,0),2)
-            pointsConnected = self.connectedPoints(grid, i, downVector, rightVector)
+            pointsConnected = self.connectedPoints(grid, i, downVector, rightVector, image)
+            cv2.putText(image,str(pointsConnected), grid[i][0],cv2.FONT_HERSHEY_COMPLEX,2,(0,255,0),2)
             if (pointsConnected > 5):
                 outputGrid.append(grid[i])
             print(f"\rPoint {i} of {len(grid)} is connected to {pointsConnected} points", end="", flush=True)
         print()
+        cv2.imshow("img", cv2.resize(image, None, fx=0.2,fy=0.2))
         return outputGrid
-    def connectedPoints(self, grid, i, downVector, rightVector):
+    started = 0
+    dummy = 0
+    def connectedPoints(self, grid, i, downVector, rightVector, image):
         total = 0
-        for j in range(4):
-            prevPoint = None
-            for k in range(0, len(grid)):
-                for l in range(0, len(grid)):
-                    comparePoint = self.isConnected(grid, i, j, grid[l], prevPoint, downVector, rightVector)
-                    if comparePoint != None:
-                        total += 1
-                        prevPoint = comparePoint
-        return (total)
-    def isConnected(self, grid, i, j, comparePoint, findPoint, downVector, rightVector):
-        point = grid[i]
         dir = (downVector, (-downVector[0], -downVector[1]), rightVector, (-rightVector[0], -rightVector[1]))
-        if findPoint == None:
-            findPoint = point
-        if self.comparePoints((findPoint[0][0] + dir[j][0],findPoint[0][1] + dir[j][1]),comparePoint[0],40):
-            return comparePoint
-        return None
+        for j in range(4):
+            prevPoint = grid[i][0]
+            for k in range(0, 9):
+                accepted = []
+                for l in range(0, len(grid)):
+                    comparePoint = self.isConnected(j, grid[l][0], prevPoint, dir)
+                    if comparePoint[1] is True:
+                        accepted.append(comparePoint[0])
+                if len(accepted) > 0:
+                    closest = None
+                    for point in accepted:
+                        closest = point if closest is None or math.dist((prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1]), point) < math.dist((prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1]), closest) else closest
+                    prevPoint = closest
+                    total += 1
+                    break
+                else:
+                    prevPoint = (prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1])
+                if self.started == 25:
+                     cv2.line(image,(int(grid[i][0][0]),int(grid[i][0][1])),(int(prevPoint[0]),int(prevPoint[1])),(0,0,255),20)
+        self.started += 1
+        return (total)
+    def isConnected(self, j, comparePoint, findPoint, dir):
+        if self.comparePoints((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]),comparePoint,60):
+            return (comparePoint, True)
+        return ((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]), False)
     def calcRemains(self, grid, a1,downVector, rightVector):
         newGrid = []
         for i in range(10):
             newGrid.append([])
             for j in range(10):
                 newGrid[i].append(None)
-        print(a1)
         newGrid[0][0] = a1
         comparePoint = None
         for i in range(10):
@@ -268,7 +296,9 @@ class PlayAnalysis:
             return False
         return numpy.array((one[0] / 10, one[0] % 10)).astype(numpy.int8)
     def findShots(self, img):
-        grid = GridAnalysis().startAnalysis(img.copy(), 0)
+        grid = GridAnalysis().startAnalysis(img.copy(), 0)[0]
+        if grid[0] == None:
+            return None
         img = cv2.dilate(ImageAdjusting().fastThreshold(img,[[20,40,230,255,200,250]]),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(20,20)))
         points = []
         analysis = BlobAnalysis().findBlobs(img)
@@ -287,7 +317,9 @@ class PlayAnalysis:
         return toReturn
 class StartAnalysis:
     def findBoats(self, img):
-        grid = GridAnalysis().startAnalysis(img.copy(), 0)
+        grid = GridAnalysis().startAnalysis(img.copy(), 0)[0]
+        if grid[0] == None:
+            return None
         img = ImageAdjusting().fastThreshold(img,[[180,255,12,40,170,250],[0,30,12,40,170,250]])
         img = cv2.dilate(img,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
         (totalLabels, label_ids, values, centroid) = BlobAnalysis().findBlobs(img)
@@ -322,16 +354,30 @@ class StartAnalysis:
         for boat in boats:
             newBoats.append(StartAnalysis().boatCoords(boat, grid))
         return newBoats
-
-
-shots = [cv2.imread("newShipButYellow.jpg"),cv2.imread("newShipButYellow2.jpg"),cv2.imread("newShipButYellow3.jpg")]
-
-#Makes the code below run only if the script was run directly, and not called by another script.
-#Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
 if __name__ == '__main__':
-    history = None
-    for i in range(len(shots)):
-        shot = (PlayAnalysis().newShot(shots[i],history))
-        history[shot[0]][shot[1]] = 1
-        print (shot)
+    # GridAnalysis().startAnalysis(cv2.imread("./Test/Images/Background/grey.jpg"), 0)
+    # cv2.waitKey(0)
+    img = cv2.imread("./Test/Images/Distance/very_close.jpg")
+    cv2.imshow("imgnocolor", cv2.resize(ImageAdjusting().fastThreshold(img,[[110,140,70,155,110,220]]), None, fx=0.2,fy=0.2))
+    anal = GridAnalysis().startAnalysis(img,0)
+    if anal[1] is not None:
+        cv2.imshow("imgcolor", cv2.resize(anal[1], None, fx=0.2,fy=0.2))
     cv2.waitKey(0)
+    exit()
+    for folder in glob.glob(f'./Test/Images/*'):
+        for file in glob.glob(f'{folder}/*'):
+            img = GridAnalysis().startAnalysis(cv2.imread(file), 0)[1]
+            if img is None:
+                img = cv2.imread(file)
+            cv2.imwrite(f'{file.replace('Images', 'Results').replace('.jpg','')}_Result.jpg', img)
+# exit()
+# #Makes the code below run only if the script was run directly, and not called by another script.
+# #Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
+# if __name__ == '__main__':
+#     history = None
+#     for i in range(len(shots)):
+#         # if(i == 2):
+#         #     continue
+#         if GridAnalysis().startAnalysis(shots[i], i)[0] == None:
+#             print("failed")
+#     cv2.waitKey(0)
