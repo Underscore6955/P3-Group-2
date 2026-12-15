@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -10,7 +11,7 @@ public class TakePicture : MonoBehaviour
 	CanvasGroup canvas;
 	ReqData reqData;
 	[SerializeField] GameObject button;
-	TextMeshProUGUI buttonText;
+	[SerializeField] TextMeshProUGUI buttonText;
 	[SerializeField] TextMeshProUGUI destroyed;
 	[SerializeField] GameObject endScreen;
 	[SerializeField] TextMeshProUGUI endText;
@@ -29,7 +30,6 @@ public class TakePicture : MonoBehaviour
 		canvas.alpha = 0;
 		reqData = FindAnyObjectByType<ReqData>();
 		if (button == null) button = FindAnyObjectByType<Button>().gameObject;
-		buttonText = button.GetComponentInChildren<TextMeshProUGUI>();
 		waitText = button.GetComponentInParent<TextMeshProUGUI>();
 	}
 
@@ -54,12 +54,14 @@ public class TakePicture : MonoBehaviour
 			canvas.alpha = 0;
 
 			reqData.SendImg(toSend);
+			reqData.codeDisplay.SetText("Join code: " + ReqData.gameID);
 		}
 		else
 		{
 			camView.texture = webcam;
 			webcam.Play();
 			canvas.alpha = 1;
+			reqData.codeDisplay.SetText("Place boats on your game board");
 		}
 	}
 
@@ -68,11 +70,12 @@ public class TakePicture : MonoBehaviour
 		waitText.text = text;
 	}
 
-	public void SwitchTurn(bool show, string text)
+	public void SwitchTurn(bool show)//, string text)
 	{
 		print("swap, show button: " + show);
 		button.SetActive(show);
-		if (show && buttonText.text != "Click to fire") buttonText.SetText("Click to fire");
+		//if (show && buttonText.text != "Place a yellow peg on the board where you'll shoot")
+		reqData.codeDisplay.SetText("Place a yellow peg on the board where you'll shoot");
 	}
 
 	public void DestroyedShip()

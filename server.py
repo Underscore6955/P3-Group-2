@@ -10,7 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "127.0.0.1"
+host = "192.168.50.106"#"127.0.0.1"
 #host = "10.199.163.207"
 port = 50005
 lock = threading.Lock()
@@ -97,25 +97,28 @@ def acceptedClient(c, addr):
                         toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
                         if toSend in gameData[code]["Boats"].values():
                             toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
+                        #toSend = FindGrid.StartAnalysis().startAnalysis(img)
                         gameData[code]["Boats"][c] = toSend
-                        #toSend = FindGrid.StartAnalysis().startAnalysis(cv2.imread("boatTest.jpg"))
                     else:
                         print("Shot")
                         with lock: toSend = tShots.pop(0)
-                        #toSend = FindGrid.PlayAnalysis().newShot(cv2.imread("newShipButYellow.jpg"), history)
+                        #toSend = FindGrid.PlayAnalysis().newShot(img, history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except KeyboardInterrupt:
                     exit()
                 except:
-                    print(str(raw, "utf-8"))
-                    c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
+                    #print(str(raw, "utf-8"))
+                    print("exception")
+                    c.send(bytes(1))
+                    #c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
                     #c.close()
-                    break
+                    continue
                 #print(gameData.items())
                 #print(type(gameData[code]["Boats"]))
                 #print(np.array(toSend).tolist())
                 #print("Send toSend")
+
                 c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
                 #break
 

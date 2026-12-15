@@ -16,27 +16,29 @@ public class ParticleSpawner : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float hitVolume = 1f;
 
     AudioSource splashAudioSource;
+    Spawnboats spawnBoats;
 
     void Awake()
     {
         splashAudioSource = GetComponent<AudioSource>();
         splashAudioSource.playOnAwake = false;
         splashAudioSource.spatialBlend = 0f;
+        spawnBoats = FindAnyObjectByType<Spawnboats>();
     }
     
     public void SpawnMiss(Vector3 position)
     {
-        SpawnEffect(missEffectPrefab, position, false, "Miss effect");
+        SpawnEffect(missEffectPrefab, position, false, "Miss effect", null);
 
         splashAudioSource.PlayOneShot(splashSound, splashVolume);
     }
 
-    public void SpawnHit(Vector3 position)
+    public void SpawnHit(Vector3 position, Vector2Int? coords)
     {
         if (Random.value < 0.5f)
-            SpawnEffect(fireEffectPrefab, position, true, "Fire effect");
+            SpawnEffect(fireEffectPrefab, position, true, "Fire effect", coords);
         else
-            SpawnEffect(smokeEffectPrefab, position, true, "Smoke effect");
+            SpawnEffect(smokeEffectPrefab, position, true, "Smoke effect", coords);
 
         splashAudioSource.PlayOneShot(hitSound, hitVolume);
 	}
@@ -47,10 +49,11 @@ public class ParticleSpawner : MonoBehaviour
         else splashAudioSource.PlayOneShot(radarMissSound, splashVolume / 1.5f);
 	}
 
-	void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName)
+	void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName, Vector2Int? ship)
     {
         ParticleSystem effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation);
-        ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();
+        if (ship.HasValue) effect.transform.parent = spawnBoats.GetShipObj(ship.Value).transform;
+		ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();
         foreach (ParticleSystem system in systems)
         {
             var main = system.main;

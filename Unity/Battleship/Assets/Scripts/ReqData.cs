@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -21,7 +22,7 @@ public class ReqData : MonoBehaviour
 	public bool host = false;
     
     [SerializeField] public static string gameID;
-	[SerializeField] TextMeshProUGUI codeDisplay;
+	[SerializeField] public TextMeshProUGUI codeDisplay;
     public static IPAddress addr = null;
 	Socket client = null;
 
@@ -36,7 +37,7 @@ public class ReqData : MonoBehaviour
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
 		else codeDisplay.text += gameID;
-		if (addr == null) addr = IPAddress.Parse("127.0.0.1"); //IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+		if (addr == null) addr = IPAddress.Parse("192.168.50.106");//("127.0.0.1"); //IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
 	}
 
 	//Changes to match the format used in ShipReader
@@ -129,7 +130,7 @@ public class ReqData : MonoBehaviour
 				int byteRecieved = client.Receive(recieved);
 
 				//print($"byteRecieved: {byteRecieved}");
-				if (byteRecieved <= 0) //&& You are the player
+				if (byteRecieved <= 1) //&& You are the player
 				{
 					//client.Close();
 					takePic.TakePic();
@@ -157,8 +158,8 @@ public class ReqData : MonoBehaviour
 
 				//print("begin recieve");
 				AsyncResult(client).ContinueWith(t => print(t.Exception), TaskContinuationOptions.OnlyOnFaulted);
-				
-				takePic.SwitchTurn(false, "Click to fire");
+
+				takePic.SwitchTurn(false);//, "Click to fire");
 
 				//return GetShips(data);
 			}
@@ -201,7 +202,7 @@ public class ReqData : MonoBehaviour
 					List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
 					toReturn.Item2 = reqData.GetShips(data);
 					print("host: " + reqData.host);
-					if (reqData.host) reqData.takePic.SwitchTurn(true, "Click to fire");
+					if (reqData.host) reqData.takePic.SwitchTurn(true);//, "Click to fire");
 					//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
 				}
 				catch
@@ -209,7 +210,7 @@ public class ReqData : MonoBehaviour
 					print("catch shots");
 					List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
 					toReturn.Item1 = new Vector2Int(data[0], data[1]);
-					reqData.takePic.SwitchTurn(true, "Click to fire");
+					reqData.takePic.SwitchTurn(true);//, "Click to fire");
 				}
 				print("use data");
 				reqData.sendDataToUnity(toReturn, reqData.enemy);
@@ -244,7 +245,7 @@ public class ReqData : MonoBehaviour
 			switch (shot)
 			{
 				case ShotResult.Hit:
-					effects.SpawnHit(board.grid.CellToWorld(coords.x, coords.y));
+					effects.SpawnHit(board.grid.CellToWorld(coords.x, coords.y), coords);
 					return;
 				case ShotResult.Miss:
 					effects.SpawnMiss(board.grid.CellToWorld(coords.x, coords.y));
@@ -270,7 +271,6 @@ public class ReqData : MonoBehaviour
                     print("BWAAAAA");
                     break;
             }*/
-
 		}
         if (data.Item2 != null && data.Item2.Count > 0)
 		{

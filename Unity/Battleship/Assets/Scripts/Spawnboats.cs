@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class Spawnboats : MonoBehaviour
@@ -57,6 +58,8 @@ public class Spawnboats : MonoBehaviour
     {
         return new Vector3(0, ((Mathf.Abs(boat[0][0] - boat[1][0]) > Mathf.Abs(boat[0][1] - boat[1][1])) ? 0 : 90), 0);
     }
+
+    public GameObject GetShipObj(Vector2Int coords) => spawnedShips.Single(c => c.Key.Contains(coords)).Value;
 
     public void CheckShips(Vector2Int hit)
     {
