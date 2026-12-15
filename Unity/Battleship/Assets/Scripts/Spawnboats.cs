@@ -1,3 +1,4 @@
+using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,8 +42,8 @@ public class Spawnboats : MonoBehaviour
         curBoat.transform.position = FindBoatLoc(boat);
         curBoat.transform.eulerAngles = FindBoatRotation(boat);
         curBoat.transform.SetParent(null);
-        spawnedShips.Add(boat, curBoat);
-    }
+        spawnedShips.Add(GetAllCoords(boat), curBoat);
+	}
     public static int BoatSize(List<Vector2Int> boat)
     {
         return Mathf.Max(Mathf.Abs(boat[0].x - boat[1].x), Mathf.Abs(boat[0].y - boat[1].y))+1;
@@ -59,27 +60,35 @@ public class Spawnboats : MonoBehaviour
         return new Vector3(0, ((Mathf.Abs(boat[0][0] - boat[1][0]) > Mathf.Abs(boat[0][1] - boat[1][1])) ? 0 : 90), 0);
     }
 
-    public GameObject GetShipObj(Vector2Int coords)
+    public GameObject GetShipObj(Vector2Int coords) => spawnedShips.Single(c => c.Key.Contains(coords)).Value;
+
+	List<Vector2Int> GetAllCoords(List<Vector2Int> c)
     {
-        foreach (KeyValuePair<List<Vector2Int>, GameObject> i in spawnedShips)
-        {
-            print($"coords: {coords}\ncontains? {i.Key.Contains(coords)}");
-            if (i.Key.Contains(coords)) return i.Value;
-        }
-        return null;
-    }
+		List<Vector2Int> coords = new();
+		int minX = c[0].x;
+		int maxX = c[1].x;
+		int minY = c[0].y;
+		int maxY = c[1].y;
+		for (int x = minX; x <= maxX; x++)
+		{
+			for (int y = minY; y <= maxY; y++)
+			{
+				coords.Add(new Vector2Int(x, y));
+			}
+		}
+		return coords;
+	}
 
     public void CheckShips(Vector2Int hit)
     {
-        print("null?" + spawnedShips == null);
 		foreach (KeyValuePair<List<Vector2Int>, GameObject> i in spawnedShips)
         {
             print("contains? " + i.Key.Contains(hit));
             if (i.Key.Contains(hit))
             {
-                i.Key.Remove(hit);
-				print("list length 0? " + (i.Key.Count <= 0));
-				if (i.Key.Count <= 0) StartCoroutine(SinkShip(i));
+                //i.Key.Remove(hit);
+				//print("list length 0? " + (i.Key.Count <= 0));
+				if (i.Value.GetComponentsInChildren<ParticleSystem>().Count() == i.Key.Count()-1) StartCoroutine(SinkShip(i));
                 return;
             }
         }
