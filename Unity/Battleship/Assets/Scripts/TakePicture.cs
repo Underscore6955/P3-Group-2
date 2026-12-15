@@ -44,6 +44,7 @@ public class TakePicture : MonoBehaviour
 		//print($"if: {webcam.isPlaying || canvas.alpha > 0.1}, webcam playing: {webcam.isPlaying}, texture: {camView.texture}, alpha: {canvas.alpha}");
 		if (webcam.isPlaying || canvas.alpha > 0.1)
 		{
+			reqData.codeDisplay.SetText("Join code: " + ReqData.gameID);
 			Texture2D toSend = new Texture2D(webcam.width, webcam.height);
 
 			toSend.SetPixels(webcam.GetPixels());
@@ -54,14 +55,13 @@ public class TakePicture : MonoBehaviour
 			canvas.alpha = 0;
 
 			reqData.SendImg(toSend);
-			reqData.codeDisplay.SetText("Join code: " + ReqData.gameID);
 		}
 		else
 		{
+			reqData.codeDisplay.SetText("Place boats on your game board");
 			camView.texture = webcam;
 			webcam.Play();
 			canvas.alpha = 1;
-			reqData.codeDisplay.SetText("Place boats on your game board");
 		}
 	}
 

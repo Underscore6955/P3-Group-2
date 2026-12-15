@@ -92,6 +92,11 @@ def acceptedClient(c, addr):
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
                     #print(img)
+                    if img == None:
+                        print("No image")
+                        c.send(bytes(1))
+                        continue
+
                     if boatTime:
                         print("boat time")
                         toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
@@ -106,10 +111,11 @@ def acceptedClient(c, addr):
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except KeyboardInterrupt:
+                    print("keyboard interrupt")
                     exit()
                 except:
                     #print(str(raw, "utf-8"))
-                    print("exception")
+                    print("exception boat")
                     c.send(bytes(1))
                     #c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
                     #c.close()
@@ -132,8 +138,10 @@ def acceptedClient(c, addr):
                     #print("send to enemy")
                     enemy.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
         except KeyboardInterrupt:
+            print("keyboard interrupt")
             exit()
         except:
+            print("Exception while true")
             break
     with lock:
         if code in gameID or code in gameData:
