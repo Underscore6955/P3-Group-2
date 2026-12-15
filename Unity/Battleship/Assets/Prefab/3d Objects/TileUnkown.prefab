@@ -25,13 +25,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5323736977017619255}
-  m_LocalRotation: {x: 0, y: 0, z: 0.37474406, w: 0.9271283}
+  m_LocalRotation: {x: 0.9271283, y: -0.37474406, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 0, z: -0.1}
   m_LocalScale: {x: -0.1, y: 1.18, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2606044437032936183}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 44.017}
+  m_LocalEulerAnglesHint: {x: 180, y: 0, z: 44.017}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -0.0000000011104417}
