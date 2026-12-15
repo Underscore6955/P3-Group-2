@@ -92,7 +92,7 @@ def acceptedClient(c, addr):
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
                     #print(img)
-                    if img == None:
+                    if img is None:
                         print("No image")
                         c.send(bytes(1))
                         continue

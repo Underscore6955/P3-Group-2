@@ -75,7 +75,7 @@ public class TakePicture : MonoBehaviour
 		print("swap, show button: " + show);
 		button.SetActive(show);
 		//if (show && buttonText.text != "Place a yellow peg on the board where you'll shoot")
-		reqData.codeDisplay.SetText("Place a yellow peg on the board where you'll shoot");
+		if (webcam.isPlaying) reqData.codeDisplay.SetText("Place a yellow peg on the board where you'll shoot");
 	}
 
 	public void DestroyedShip()
