@@ -51,9 +51,17 @@ public class ParticleSpawner : MonoBehaviour
 
 	void SpawnEffect(ParticleSystem prefab, Vector3 position, bool loop, string effectName, Vector2Int? ship)
     {
-        ParticleSystem effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation);
-        if (ship.HasValue) effect.transform.parent = spawnBoats.GetShipObj(ship.Value).transform;
-		ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();
+        ParticleSystem effect;
+        
+        if (ship.HasValue)
+        {
+			effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation, spawnBoats.GetShipObj(ship.Value).transform);
+		}
+        else
+        {
+			effect = Instantiate(prefab, position + Vector3.up * heightOffset, prefab.transform.rotation);
+		}
+        ParticleSystem[] systems = effect.GetComponentsInChildren<ParticleSystem>();
         foreach (ParticleSystem system in systems)
         {
             var main = system.main;

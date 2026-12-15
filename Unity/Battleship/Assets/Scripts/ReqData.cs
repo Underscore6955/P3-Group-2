@@ -134,6 +134,7 @@ public class ReqData : MonoBehaviour
 				{
 					//client.Close();
 					takePic.TakePic();
+					takePic.WaitingText(img.LongLength.ToString());
                     return;
                 }
 
