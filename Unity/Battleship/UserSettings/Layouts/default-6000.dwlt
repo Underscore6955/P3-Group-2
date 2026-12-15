@@ -1630,7 +1630,7 @@ MonoBehaviour:
   m_Position:
     m_Target: {x: -23.745146, y: 85.1098, z: 154.37994}
     speed: 2
-    m_Value: {x: 1011.2269, y: 704.5906, z: 0}
+    m_Value: {x: -23.745146, y: 85.1098, z: 154.37994}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1679,11 +1679,11 @@ MonoBehaviour:
   m_Rotation:
     m_Target: {x: 0.011711167, y: 0.7166952, z: -0.69718516, w: 0.012038745}
     speed: 2
-    m_Value: {x: -0, y: 0, z: -0, w: -1}
+    m_Value: {x: 0.011711167, y: 0.7166952, z: -0.69718516, w: 0.012038745}
   m_Size:
     m_Target: 27.705608
     speed: 2
-    m_Value: 920.0794
+    m_Value: 27.705608
   m_Ortho:
     m_Target: 1
     speed: 2

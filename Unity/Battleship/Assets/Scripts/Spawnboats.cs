@@ -59,7 +59,15 @@ public class Spawnboats : MonoBehaviour
         return new Vector3(0, ((Mathf.Abs(boat[0][0] - boat[1][0]) > Mathf.Abs(boat[0][1] - boat[1][1])) ? 0 : 90), 0);
     }
 
-    public GameObject GetShipObj(Vector2Int coords) => spawnedShips.Single(c => c.Key.Contains(coords)).Value;
+    public GameObject GetShipObj(Vector2Int coords)
+    {
+        foreach (KeyValuePair<List<Vector2Int>, GameObject> i in spawnedShips)
+        {
+            print($"coords: {coords}\ncontains? {i.Key.Contains(coords)}");
+            if (i.Key.Contains(coords)) return i.Value;
+        }
+        return null;
+    }
 
     public void CheckShips(Vector2Int hit)
     {

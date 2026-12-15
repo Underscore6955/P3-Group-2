@@ -17,6 +17,7 @@ public class MainMenu : MonoBehaviour
 	public void Awake()
 	{
 		ReqData.addr = IPAddress.Parse("192.168.50.106");//("127.0.0.1");//IPAddress.Parse("10.199.163.207");
+
 	}
 
 	public void StartGame()
