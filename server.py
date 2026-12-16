@@ -54,14 +54,14 @@ s.listen()
 
 def acceptedClient(c, addr):
     global gameID, gameData, tShots
-    print("Connected with: ", addr)
+    #print("Connected with: ", addr, time.ctime())
     history = np.zeros((10,10))
     playerIndex = 0
     enemy = None
     while True:
         try:
             code = str(c.recv(6), "utf-8")
-            print(code)
+            #print(code, addr, time.ctime())
             if code == '\x00':
                 with lock:
                     while code == '\x00' or code in gameID:
@@ -76,98 +76,100 @@ def acceptedClient(c, addr):
                     gameData[code]["Players"].append(c)
                     playerIndex = 1
 
-                #print("Get boat time")
+                #print("Get boat time", addr, time.ctime())
                 boatTime = bool(int.from_bytes(c.recv(1)))
                 #print(boatTime)
-                #print("Get size")
+                #print("Get size", addr, time.ctime())
                 size = int(c.recv(64))
                 #print(size)
-                #print("Send recieved")
+                #print("Send recieved", addr, time.ctime())
                 c.send(bytes("Recieved", "utf-8"))
                 #print(size)
-                #print("Get raw")
+                #print("Get raw", addr, time.ctime())
                 raw = c.recv(size)
                 while len(raw) < size:
-                    #print(len(raw), print(type(raw)))
+                    #print(len(raw), #print(type(raw)))
                     raw += c.recv(size)
                 #print(size, len(raw))
                 try:
-                    #print("image")
+                    #print("image", addr, time.ctime())
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                    print(img)
+                    #print(img, addr, time.ctime())
                     if img is None:
-                        print("No image", "\nSize",  size, "\nRaw data", raw, "\nNumpy image", img)
+                        print("No image", "\nSize",  size, "\nRaw data", raw, "\nNumpy image", img, "\n", addr, time.ctime())
                         c.send(bytes(1))
                         continue
 
                     if boatTime:
-                        print("boat time")
+                        print("boat time", addr, time.ctime())
                         toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
                         if toSend in gameData[code]["Boats"].values():
                             toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
                         #toSend = FindGrid.StartAnalysis().startAnalysis(img)
                         gameData[code]["Boats"][c] = toSend
                     else:
-                        print("Shot")
+                        print("Shot", addr, time.ctime())
                         with lock: toSend = tShots.pop(0)
                         #toSend = FindGrid.PlayAnalysis().newShot(img, history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except KeyboardInterrupt:
-                    print("keyboard interrupt")
+                    print("keyboard interrupt", addr, time.ctime())
                     exit()
                 except:
                     #print(str(raw, "utf-8"))
-                    print("exception boat")
+                    print("exception boat", addr, time.ctime())
                     c.send(bytes(1))
                     #c.send(bytes(json.dumps(testData), "utf-8")) #(bytes("Hello! ^_^", "utf-8"))
                     #c.close()
                     continue
                 #print(gameData.items())
+                #print(playerIndex, addr)
                 #print(type(gameData[code]["Boats"]))
                 #print(np.array(toSend).tolist())
-                #print("Send toSend")
-
+                print("Send toSend", toSend, "\n", addr, time.ctime())
                 c.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
                 #break
 
-                if len(gameData[code]["Players"]) == 2 and enemy is None:
-                    #print("find enemy")
+                c.recv(1)
+
+                if enemy is None and len(gameData[code]["Players"]) == 2:
+                    print("find enemy", addr, time.ctime())
                     enemy = gameData[code]["Players"][(1+playerIndex)%2]
                     if playerIndex == 1:
-                        #print("Get enemy boats")
+                        print("Get enemy boats", addr, time.ctime())
                         c.send(bytes(json.dumps(gameData[code]["Boats"][enemy]), "utf-8"))
                 if enemy is not None:
-                    #print("send to enemy")
+                    print("send to enemy:", toSend, "\n", addr, time.ctime())
                     enemy.send(bytes(json.dumps(np.array(toSend).astype(np.int8).tolist()), "utf-8"))
         except KeyboardInterrupt:
-            print("keyboard interrupt")
+            #print("keyboard interrupt", addr, time.ctime())
             exit()
         except:
-            print("Exception while true")
+            #print("Exception while true", addr, time.ctime())
             break
     with lock:
         if code in gameID or code in gameData:
-            enemy.close()
             gameData.pop(code)
-            gameID.pop(code)
-            print(gameData)
-            print(gameID)
+            gameID.remove(code)
+            enemy.close()
+            #print(gameData)
+            #print(gameID)
         tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2], [0, 0], [6, 0], [5, 5], [7, 0], [5, 6], [8, 0], [6, 9], [9, 0], [7, 9], [7, 1], [8, 9], [8, 1], [9, 9], [9, 1], [0, 3], [6, 3], [0, 4], [6, 4], [0, 5], [6, 5], [0, 6], [0, 9], [0, 7], [1, 9], [2, 0], [2, 9], [3, 0], [3, 9], [4, 0], [4, 9]]
     c.close()
-    print("Done!")
+    #print("Done!")
 
 def matchingPlayers(c, addr):
     while True:
         code = str(c.recv(6), "utf-8")
-        print(code)
+        #print(code)
         with lock:
             if code in gameID and len(gameData[code]["Players"]) < 2:
-                print("game exist")
+                #print("game exist")
                 c.send(int.to_bytes(1))
             else:
-                print("game doesn't exist or is full")
+                #print("game doesn't exist or is full")
                 c.send(int.to_bytes(0))
         return
 

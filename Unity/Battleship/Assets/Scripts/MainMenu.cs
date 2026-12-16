@@ -7,6 +7,7 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Android;
 
 public class MainMenu : MonoBehaviour
 {
@@ -18,11 +19,15 @@ public class MainMenu : MonoBehaviour
 	public void Awake()
 	{
 		ReqData.addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); //IPAddress.Parse("127.0.0.1");
+		if (!Permission.HasUserAuthorizedPermission(Permission.Camera))
+		{
+			Permission.RequestUserPermission(Permission.Camera);
+		}
 	}
 
 	public void StartGame()
     {
-		if (string.IsNullOrWhiteSpace(ipAddr.text))
+		if (!string.IsNullOrWhiteSpace(ipAddr.text))
 		{
 			IPAddress.TryParse(ipAddr.text, out ReqData.addr);
 		}
@@ -32,7 +37,7 @@ public class MainMenu : MonoBehaviour
 	}
     public void JoinGame()
     {
-		if (string.IsNullOrWhiteSpace(ipAddr.text))
+		if (!string.IsNullOrWhiteSpace(ipAddr.text))
 		{
 			IPAddress.TryParse(ipAddr.text, out ReqData.addr);
 		}

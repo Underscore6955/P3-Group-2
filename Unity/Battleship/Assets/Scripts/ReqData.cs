@@ -18,7 +18,7 @@ public class ReqData : MonoBehaviour
 	ParticleSpawner effects;
 	//Spawnboats spawnBoats;
 	[SerializeField] TakePicture takePic;
-    bool boatTime = true;
+    public bool boatTime = true;
 	public bool host = false;
     
     [SerializeField] public static string gameID;
@@ -104,80 +104,95 @@ public class ReqData : MonoBehaviour
 			{
 				//client.Connect(endPt);
                 //print($"Socket connected to: {client.RemoteEndPoint.ToString()}");
-				byte[] recieved = new byte[64];
+				byte[] r = new byte[8];
 
-                //print("Send gameID " + gameID.ToString());
+				//print($"Send gameID {gameID.ToString()}");
 				client.Send(Encoding.UTF8.GetBytes(gameID.ToString()));
                 //print($"bool: {boat} to byte: {Convert.ToSByte(boat)}");
-                //print("Send boatTime " + boatTime.ToString());
+                //print($"Send boatTime {boatTime.ToString()}");
 				client.Send(new byte[] { Convert.ToByte(boatTime) });
 
 				//print($"script: {name}, sending: {img}, with the size of {img.Length}");
 				client.Send(Encoding.ASCII.GetBytes(img.Length.ToString()));
 
 				//print("Recieve arbitrary");
-				client.Receive(recieved);
+				int b = client.Receive(r);
+				print($"Recieved: {Encoding.ASCII.GetString(r, 0, b)}");
 
-				//print("Send image");
+				print("Send image");
 				client.Send(img);
 
 				//print($"sending boats, with the size of {boats.Length}");
 				//client.Send(boats);
 
-				recieved = new byte[100];
-				//print("Recieve new bytes");
+				byte[] recieved = new byte[100];
+				print("Recieve new bytes");
 
 				int byteRecieved = client.Receive(recieved);
 
-				//print($"byteRecieved: {byteRecieved}");
+				print($"byteRecieved: {byteRecieved}");
 				if (byteRecieved <= 1) //&& You are the player
 				{
 					//client.Close();
+					print("No bytes recieved");
 					takePic.TakePic();
                     return;
                 }
 
-                if (boatTime) boatTime = false;
-				//print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
+				print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
 				(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
-                try
+
+				client.Send(new byte[1]);
+
+				try
 				{
-					//print("try parse boats");
-					List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
-                    toReturn.Item2 = GetShips(data);
-                    //print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
-                }
-                catch
+					if (boatTime)
+					{
+						boatTime = false;
+						print("try parse boats");
+						List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+						toReturn.Item2 = GetShips(data);
+						//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+					}
+					else
+					{
+						print("try parse shots");
+						List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+						toReturn.Item1 = new Vector2Int(data[0], data[1]);
+					}
+				}
+				catch
 				{
-					//print("try parse shots");
-					List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
-                    toReturn.Item1 = new Vector2Int(data[0], data[1]);
-                }
+					print("No bytes recieved");
+					takePic.TakePic();
+					return;
+				}
+
                 //print($"Message from server: {Encoding.ASCII.GetString(recieved, 0, byteRecieved)}"); //, will now disconnect from server.");
                 sendDataToUnity(toReturn);
 
-				//print("begin recieve");
+				print("begin recieve");
 				AsyncResult(client).ContinueWith(t => print(t.Exception), TaskContinuationOptions.OnlyOnFaulted);
 
+				print("After async line");
 				takePic.SwitchTurn(false);//, "Click to fire");
-
 				//return GetShips(data);
 			}
             catch (Exception e)
             {
-                //client.Close();
                 print(e);
 			}
 		}
 		catch (Exception e)
 		{
 			print(e);
+			return;
 		}
 	}
 
     private static async Task AsyncResult(Socket client)
 	{
-		print("async recieve");
+		//print("async recieve");
 		ReqData reqData = FindAnyObjectByType<ReqData>();
 
 		while (true)
@@ -185,69 +200,89 @@ public class ReqData : MonoBehaviour
 			try
 			{
 				byte[] asyncRecv = new byte[100];
+				print("awaiting");
 				int byteRecieved = await client.ReceiveAsync(asyncRecv, SocketFlags.None, reqData.destroyCancellationToken);
-				print(byteRecieved);
+				print("recieved!");
 
 				if (byteRecieved <= 0) break;
 
-				print("async result");
+				//print("async result");
 				byte[] recData = new byte[byteRecieved];
 				Buffer.BlockCopy(asyncRecv, 0, recData, 0, byteRecieved);
 
-				print($"Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
+				print($"async Message from server: {Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
 				(Vector2Int?, List<List<Vector2Int>>) toReturn = (null, null);
 				try
 				{
-					print("try boat");
+					print("async try boat");
 					List<List<List<int>>> data = JsonConvert.DeserializeObject<List<List<List<int>>>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
 					toReturn.Item2 = reqData.GetShips(data);
-					print("host: " + reqData.host);
-					if (reqData.host) reqData.takePic.SwitchTurn(true);//, "Click to fire");
+					//print($"async host: {reqData.host}");
+					reqData.sendDataToUnity(toReturn, reqData.enemy);
 					//print(Encoding.ASCII.GetString(recieved, 0, byteRecieved));
+					if (!reqData.host) continue;
+					reqData.takePic.SwitchTurn(true);//, "Click to fire");
+					break;
 				}
 				catch
 				{
-					print("catch shots");
-					List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
-					toReturn.Item1 = new Vector2Int(data[0], data[1]);
-					reqData.takePic.SwitchTurn(true);//, "Click to fire");
+					try
+					{
+						print("async catch shots");
+						List<int> data = JsonConvert.DeserializeObject<List<int>>(Encoding.ASCII.GetString(recData, 0, byteRecieved));
+						toReturn.Item1 = new Vector2Int(data[0], data[1]);
+						reqData.takePic.SwitchTurn(true);//, "Click to fire");
+					}
+					catch (Exception e)
+					{
+						print($"{e}\n{Encoding.ASCII.GetString(recData, 0, byteRecieved)}");
+					}
 				}
-				print("use data");
+				//print("use data");
 				reqData.sendDataToUnity(toReturn, reqData.enemy);
+				break;
 			}
 			catch (OperationCanceledException)
 			{
 				print("Was destroyed while waiting");
+				break;
 			}
 			catch (Exception e)
 			{
 				print(e);
+				break;
 			}
 		}
 	}
 
     void sendDataToUnity((Vector2Int?, List<List<Vector2Int>>) data, BoardState board = null)
 	{
+		print("Data to unity");
 		if (board == null) board = boardState;
         if (data.Item1 != null)
         {
+			print("mrrp1");
             if (board == boardState) board = enemy;
             else board = boardState;
-			//print("Firing");
+			print("Firing");
 			Vector2Int coords = data.Item1.Value;
 			ShotResult shot = board.Fire(coords);
 			if (effects == null) return;
+			print("mrrp2");
 			if (board == enemy)
 			{
+				print("mrrp enemy");
 				effects.RadarSound(shot == ShotResult.Hit);
 				return;
 			}
 			switch (shot)
 			{
 				case ShotResult.Hit:
+					print("mrrp hit");
 					effects.SpawnHit(board.grid.CellToWorld(coords.x, coords.y), coords);
 					return;
 				case ShotResult.Miss:
+					print("mrrp miss");
 					effects.SpawnMiss(board.grid.CellToWorld(coords.x, coords.y));
 					return;
 				default:
@@ -256,25 +291,25 @@ public class ReqData : MonoBehaviour
 			/*switch (shot)
             {
                 case ShotResult.Hit:
-                    print("hit!");
+                    //print("hit!");
                     break;
                 case ShotResult.Miss:
-                    print("Missed!");
+                    //print("Missed!");
                     break;
                 case ShotResult.AlreadyShot:
-                    print("Already Shot there!");
+                    //print("Already Shot there!");
                     break;
                 case ShotResult.Invalid:
-                    print("Invalid!");
+                    //print("Invalid!");
                     break;
                 default:
-                    print("BWAAAAA");
+                    //print("BWAAAAA");
                     break;
             }*/
 		}
         if (data.Item2 != null && data.Item2.Count > 0)
 		{
-            //print("Setting boats");
+            print("Setting boats");
 			board.SetShips(data.Item2);
 			if (board == enemy) takePic.WaitingText("Prepare for enemy fire...");
 		}
@@ -293,7 +328,7 @@ public class ReqData : MonoBehaviour
 			{
 				client.Connect(endPt);
 				host = true;
-				print("host: " + host);
+				//print($"host: {host}");
 				//print($"Socket connected to: {client.RemoteEndPoint.ToString()}, by {name}");
 
 				client.Send(new byte[] { Convert.ToByte(false) });
@@ -304,7 +339,7 @@ public class ReqData : MonoBehaviour
 
 				int byteRecieved = client.Receive(recieved);
 
-                print(byteRecieved);
+                //print(byteRecieved);
 
 				try
 				{
@@ -315,6 +350,7 @@ public class ReqData : MonoBehaviour
                 catch (Exception e)
                 {
                     print(e);
+					return;
                 }
 
 				//print($"Message from server: {gameID}");
@@ -322,11 +358,13 @@ public class ReqData : MonoBehaviour
 			catch (Exception e)
 			{
 				print(e);
+				return;
 			}
 		}
 		catch (Exception e)
 		{
 			print(e);
+			return;
 		}
 	}
 
