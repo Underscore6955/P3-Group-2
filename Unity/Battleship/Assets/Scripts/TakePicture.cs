@@ -42,9 +42,10 @@ public class TakePicture : MonoBehaviour
 	public void TakePic()
 	{
 		//print($"if: {webcam.isPlaying || canvas.alpha > 0.1}, webcam playing: {webcam.isPlaying}, texture: {camView.texture}, alpha: {canvas.alpha}");
-		if (webcam.isPlaying || canvas.alpha > 0.1)
+		if (webcam.isPlaying || canvas.alpha > 0)
 		{
 			reqData.codeDisplay.SetText("Join code: " + ReqData.gameID);
+			canvas.alpha = 0;
 			Texture2D toSend = new Texture2D(webcam.width, webcam.height);
 
 			toSend.SetPixels(webcam.GetPixels());
@@ -52,7 +53,6 @@ public class TakePicture : MonoBehaviour
 			webcam.Stop();
 
 			camView.texture = null;
-			canvas.alpha = 0;
 
 			reqData.SendImg(toSend);
 		}

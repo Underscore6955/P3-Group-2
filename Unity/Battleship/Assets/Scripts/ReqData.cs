@@ -37,7 +37,7 @@ public class ReqData : MonoBehaviour
         takePic = FindAnyObjectByType<TakePicture>();
         if (string.IsNullOrEmpty(gameID)) HostServer();
 		else codeDisplay.text += gameID;
-		if (addr == null) addr = IPAddress.Parse("192.168.50.106");//("127.0.0.1"); //IPAddress.Parse("10.199.163.207"); //Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
+		if (addr == null) addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);//IPAddress.Parse("192.168.50.106");//("127.0.0.1");
 	}
 
 	//Changes to match the format used in ShipReader

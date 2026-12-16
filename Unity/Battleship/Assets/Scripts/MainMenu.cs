@@ -12,25 +12,29 @@ public class MainMenu : MonoBehaviour
 {
     [SerializeField] private string gameplaySceneName = "PythonConnectTest";
 	[SerializeField] BackgroundSound backgroundSound;
-	TMP_InputField input = null;
+	[SerializeField] TMP_InputField input;
+	[SerializeField] TMP_InputField ipAddr;
 
 	public void Awake()
 	{
-		ReqData.addr = IPAddress.Parse("192.168.50.106");//("127.0.0.1");//IPAddress.Parse("10.199.163.207");
-
+		ReqData.addr = Dns.GetHostEntry(Dns.GetHostName()).AddressList.FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); //IPAddress.Parse("127.0.0.1");
 	}
 
 	public void StartGame()
     {
+		if (string.IsNullOrWhiteSpace(ipAddr.text))
+		{
+			IPAddress.TryParse(ipAddr.text, out ReqData.addr);
+		}
 		ReqData.gameID = null;
 		backgroundSound.PlayBattleSound();
 		SceneManager.LoadScene(gameplaySceneName);
 	}
     public void JoinGame()
     {
-		if (input == null)
+		if (string.IsNullOrWhiteSpace(ipAddr.text))
 		{
-			input = FindAnyObjectByType<TMP_InputField>();
+			IPAddress.TryParse(ipAddr.text, out ReqData.addr);
 		}
 
 		ReqData.gameID = input.text;

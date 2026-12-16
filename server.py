@@ -10,8 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "192.168.50.106"#"127.0.0.1"
-#host = "10.199.163.207"
+host = "127.0.0.1"
 port = 50005
 lock = threading.Lock()
 
@@ -82,7 +81,7 @@ def acceptedClient(c, addr):
                 #print(boatTime)
                 #print("Get size")
                 size = int(c.recv(64))
-                print(size)
+                #print(size)
                 #print("Send recieved")
                 c.send(bytes("Recieved", "utf-8"))
                 #print(size)

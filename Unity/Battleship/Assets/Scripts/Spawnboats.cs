@@ -97,6 +97,7 @@ public class Spawnboats : MonoBehaviour
     IEnumerator SinkShip(KeyValuePair<List<Vector2Int>, GameObject> ship)
 	{
         ship.Value.GetComponentInChildren<Rigidbody>().mass = 250;
+        ship.Value.GetComponentInChildren<ParticleSystem>().Stop();
         yield return new WaitForSeconds(5);
 		Destroy(ship.Value);
 		spawnedShips.Remove(ship.Key);
