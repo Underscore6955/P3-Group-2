@@ -10,8 +10,6 @@ class ImageAdjusting:
         image = cv2.cvtColor(image.copy(), cv2.COLOR_BGR2HSV)
         finalImage = numpy.zeros((image.shape[0], image.shape[1])).astype(numpy.uint8)
         for i in range(len(thresholdRange)):
-            print(finalImage.shape)
-            print(cv2.inRange(image,(thresholdRange[i][0],thresholdRange[i][2],thresholdRange[i][4]),(thresholdRange[i][1],thresholdRange[i][3],thresholdRange[i][5])).shape)
             finalImage = cv2.add(finalImage,cv2.inRange(image,(thresholdRange[i][0],thresholdRange[i][2],thresholdRange[i][4]),(thresholdRange[i][1],thresholdRange[i][3],thresholdRange[i][5])))
         global num
         num+=1
@@ -120,22 +118,9 @@ class GridAnalysis:
         output = input
         cv2.imwrite("test.jpg",input)
         input = cv2.blur(input,(5,5))
-        print("1")
-        ImageAdjusting().fastThreshold(input, [[110,140,80,155,90,220]])
-        print("2")
-        ImageAdjusting().fastThreshold(input, [[110,140,60,155,140,220]])
-        print("3")
-        ImageAdjusting().fastThreshold(input, [[90,140,60,155,140,220]])
-        print("4")
-        ImageAdjusting().fastThreshold(input, [[110,140,60,155,140,250]])
-        print("5")
-        ImageAdjusting().fastThreshold(input, [[110,140,60,200,140,220]])
-        print("6")
-        ImageAdjusting().fastThreshold(input, [[115,140,80,155,85,220]])
-        print("7")
-        input = ImageAdjusting().fastThreshold(input, [[110,130,90,155,85,220]])
+        input = ImageAdjusting().fastThreshold(input, [[105,120,90,155,85,220]])
         input = ImageAdjusting().convolute(input, 9)
-        input = BlobAnalysis().opening(input, 30)
+        input = BlobAnalysis().opening(input, 45)
         points = 0
         iters = 0
         while points < 90 and iters < 10:
@@ -150,8 +135,8 @@ class GridAnalysis:
                 return (None, None)
             points = len(grid)
             iters+=1
-        if __name__ == '__main__':
-            cv2.imshow(f'output {num} iteration {iters}',cv2.resize(input, None, fx=0.2,fy=0.2))
+        #if __name__ == '__main__':
+        print("flu")
         output = self.drawLines(output, grid, downVector, rightVector)
         corner = self.findCorner(grid,downVector,rightVector)
         if corner == None:
@@ -160,8 +145,13 @@ class GridAnalysis:
         output = self.putDots(grid,output)
         output = self.writeNames(grid, output)
         print("Showing results")
-        if __name__ == '__main__':
-            cv2.imshow(f'Output {num}',cv2.resize(output, None, fx=0.25,fy=0.25))
+        try:
+            print(output)
+            print(output.shape)
+            cv2.imwrite("output.jpg", output)
+        except Exception as ex:
+            print(ex)
+            print("idk man wtf")
         print("Finished")
         return (grid, output)
     def analyseImage(self, image):
@@ -233,7 +223,7 @@ class GridAnalysis:
                 outputGrid.append(grid[i])
             print(f"\rPoint {i} of {len(grid)} is connected to {pointsConnected} points", end="", flush=True)
         print()
-        cv2.imwrite(f'{file.replace('imgs', 'Results').replace('.jpg','')}_Connected.jpg', image)
+        #cv2.imwrite(f'{file.replace('imgs', 'Results').replace('.jpg','')}_Connected.jpg', image)
         return outputGrid
     def connectedPoints(self, grid, i, downVector, rightVector, image):
         total = 0
@@ -344,8 +334,13 @@ class StartAnalysis:
         grid = GridAnalysis().startAnalysis(img.copy(), 0)[0]
         if grid[0] == None:
             return None
-        img = ImageAdjusting().fastThreshold(img,[[180,255,12,40,170,250],[0,30,12,40,170,250]])
-        img = cv2.dilate(img,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(5,5)))
+        ImageAdjusting().fastThreshold(img,[[70,120,0,40,100,160]])
+        ImageAdjusting().fastThreshold(img,[[40,80,0,40,100,160]])
+        ImageAdjusting().fastThreshold(img,[[40,120,0,40,100,145]])
+        img = ImageAdjusting().fastThreshold(img,[[70,110,0,35,100,140]])
+        img = cv2.dilate(img,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
+        img = cv2.erode(img,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
+        cv2.imwrite("ships.jpg", img)
         (totalLabels, label_ids, values, centroid) = BlobAnalysis().findBlobs(img)
         polygon = shapely.affinity.scale(shapely.Polygon([grid[0][0],grid[0][9],grid[9][9],grid[9][0]]),xfact=1.1,yfact=1.1)
         boats = []

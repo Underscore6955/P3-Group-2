@@ -10,7 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "10.102.176.225" #Replace IP
+host = "192.168.0.190" #Replace IP
 port = 50005
 lock = threading.Lock()
 
@@ -95,7 +95,6 @@ def acceptedClient(c, addr):
                     #print("image", addr, time.ctime())
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                    cv2.imwrite("test.jpg", img)
                     #print(img, "\n", addr, time.ctime(), "\n", img.shape)
                     if img is None:
                         print("No image", "\nSize",  size, "\nRaw data", raw, "\nNumpy image", img, "\n", addr, time.ctime())
@@ -108,7 +107,9 @@ def acceptedClient(c, addr):
                         #if toSend in gameData[code]["Boats"].values():
                         #    toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
                         toSend = FindGrid.StartAnalysis().startAnalysis(img)
-                        gameData[code]["Boats"][c] = toSend
+                        print("finished anal")
+                        gameData[code]["Boats"][c] = toSend[0]
+                        print("set data")
                     else:
                         print("Shot", addr, time.ctime())
                         #with lock: toSend = tShots.pop(0)
