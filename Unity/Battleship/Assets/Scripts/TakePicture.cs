@@ -21,8 +21,8 @@ public class TakePicture : MonoBehaviour
 
 	private void Awake()
 	{
-		webcam = new WebCamTexture();
-		webcam.requestedFPS = 30;
+		webcam = new WebCamTexture(4032, 3024, 30);
+		//webcam.requestedFPS = 30;
 		foreach (WebCamDevice i in WebCamTexture.devices)
 			print(i.name);
 		camView = GetComponent<RawImage>();
