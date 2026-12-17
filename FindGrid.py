@@ -117,7 +117,7 @@ class GridAnalysis:
         print("Starting analysis...")
         output = input
         input = cv2.blur(input,(5,5))
-        input = ImageAdjusting().fastThreshold(input, [[110,140,70,155,110,220]])
+        input = ImageAdjusting().fastThreshold(input, [[125,140,80,155,110,180]])
         input = ImageAdjusting().convolute(input, 9)
         input = BlobAnalysis().opening(input, 30)
         points = 0
@@ -218,7 +218,7 @@ class GridAnalysis:
         print()
 
         cv2.imshow("img", cv2.resize(image, None, fx=0.2,fy=0.2))
-        cv2.imwrite(f'{file.replace('Images', 'Results').replace('.jpg','')}_Connected.jpg', image)
+        cv2.imwrite(f'{file.replace('imgs', 'Results').replace('.jpg','')}_Connected.jpg', image)
         return outputGrid
     def connectedPoints(self, grid, i, downVector, rightVector, image):
         total = 0
@@ -248,7 +248,7 @@ class GridAnalysis:
                     prevPoint = (prevPoint[0] + dir[j][0],prevPoint[1] + dir[j][1])
         return (total)
     def isConnected(self, j, comparePoint, findPoint, dir):
-        if self.comparePoints((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]),comparePoint,60):
+        if self.comparePoints((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]),comparePoint,40):
             return (comparePoint, True)
         return ((findPoint[0] + dir[j][0],findPoint[1] + dir[j][1]), False)
     def calcRemains(self, grid, a1,downVector, rightVector):
@@ -373,13 +373,13 @@ if __name__ == '__main__':
     #     cv2.imshow("imgcolor", cv2.resize(anal[1], None, fx=0.2,fy=0.2))
     # cv2.waitKey(0)
     # exit()
-    for folder in glob.glob(f'./Test/Images/*'):
-        folderName = folder
-        for file in glob.glob(f'{folder}/*'):
+    print("hi")
+    for file in glob.glob(f'./TestNew/imgs/*'):
+        #for file in glob.glob(f'{folder}/*'):
             img = GridAnalysis().startAnalysis(cv2.imread(file), 0)[1]
             if img is None:
                 img = cv2.imread(file)
-            cv2.imwrite(f'{file.replace('Images', 'Results').replace('.jpg','')}_Result.jpg', img)
+            cv2.imwrite(f'{file.replace('imgs', 'Results').replace('.jpg','')}_Result.jpg', img)
 # exit()
 # #Makes the code below run only if the script was run directly, and not called by another script.
 # #Apparently importing the script to server.py calls it, this it to prevent it from running when the server starts.
