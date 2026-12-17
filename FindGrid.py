@@ -3,17 +3,19 @@ import numpy
 import math
 import shapely
 import glob
-
+num = 0
 class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
-        image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        #cv2.imwrite("test.jpg", image)
+        image = cv2.cvtColor(image.copy(), cv2.COLOR_BGR2HSV)
         finalImage = numpy.zeros((image.shape[0], image.shape[1])).astype(numpy.uint8)
         for i in range(len(thresholdRange)):
             print(finalImage.shape)
             print(cv2.inRange(image,(thresholdRange[i][0],thresholdRange[i][2],thresholdRange[i][4]),(thresholdRange[i][1],thresholdRange[i][3],thresholdRange[i][5])).shape)
             finalImage = cv2.add(finalImage,cv2.inRange(image,(thresholdRange[i][0],thresholdRange[i][2],thresholdRange[i][4]),(thresholdRange[i][1],thresholdRange[i][3],thresholdRange[i][5])))
+        global num
+        num+=1
+        cv2.imwrite(f'test{num}.jpg', finalImage)
         return finalImage
     def threshold(self, image, thresholdRange):
         print("Applying threshold...")
@@ -116,8 +118,22 @@ class GridAnalysis:
     def startAnalysis(self, input, num):
         print("Starting analysis...")
         output = input
+        cv2.imwrite("test.jpg",input)
         input = cv2.blur(input,(5,5))
-        input = ImageAdjusting().fastThreshold(input, [[125,140,80,155,110,180]])
+        print("1")
+        ImageAdjusting().fastThreshold(input, [[110,140,80,155,90,220]])
+        print("2")
+        ImageAdjusting().fastThreshold(input, [[110,140,60,155,140,220]])
+        print("3")
+        ImageAdjusting().fastThreshold(input, [[90,140,60,155,140,220]])
+        print("4")
+        ImageAdjusting().fastThreshold(input, [[110,140,60,155,140,250]])
+        print("5")
+        ImageAdjusting().fastThreshold(input, [[110,140,60,200,140,220]])
+        print("6")
+        ImageAdjusting().fastThreshold(input, [[115,140,80,155,85,220]])
+        print("7")
+        input = ImageAdjusting().fastThreshold(input, [[110,130,90,155,85,220]])
         input = ImageAdjusting().convolute(input, 9)
         input = BlobAnalysis().opening(input, 30)
         points = 0

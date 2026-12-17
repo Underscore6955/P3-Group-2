@@ -10,7 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "127.0.0.1" #Replace IP
+host = "10.102.176.225" #Replace IP
 port = 50005
 lock = threading.Lock()
 
