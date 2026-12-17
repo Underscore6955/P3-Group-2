@@ -8,7 +8,7 @@ class ImageAdjusting:
     def fastThreshold(self, image, thresholdRange):
         thresholdRange = self.hsvToCVHsv(thresholdRange)
         image = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        cv2.imwrite("test.jpg", image)
+        #cv2.imwrite("test.jpg", image)
         finalImage = numpy.zeros((image.shape[0], image.shape[1])).astype(numpy.uint8)
         for i in range(len(thresholdRange)):
             print(finalImage.shape)
@@ -128,6 +128,7 @@ class GridAnalysis:
                 input = cv2.dilate(input, cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(4+iters,4+iters)))
             #UI really *really* doesn't like not being in main thread, it makes the program hang.
             #The server will never call this from a main thread, so I made it only run if this script is ran directly.
+            #cv2.imwrite("test.jpg", input)
             (grid, downVector, rightVector) = self.analyseImage(input)
             if grid is None:
                 return (None, None)

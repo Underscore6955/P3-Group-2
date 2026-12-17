@@ -10,7 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "127.0.0.1"
+host = "127.0.0.1" #Replace IP
 port = 50005
 lock = threading.Lock()
 
@@ -54,7 +54,7 @@ s.listen()
 
 def acceptedClient(c, addr):
     global gameID, gameData, tShots
-    #print("Connected with: ", addr, time.ctime())
+    print("Connected with: ", addr, time.ctime())
     history = np.zeros((10,10))
     playerIndex = 0
     enemy = None
@@ -95,7 +95,8 @@ def acceptedClient(c, addr):
                     #print("image", addr, time.ctime())
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                    #print(img, addr, time.ctime())
+                    cv2.imwrite("test.jpg", img)
+                    #print(img, "\n", addr, time.ctime(), "\n", img.shape)
                     if img is None:
                         print("No image", "\nSize",  size, "\nRaw data", raw, "\nNumpy image", img, "\n", addr, time.ctime())
                         c.send(bytes(1))
@@ -103,15 +104,15 @@ def acceptedClient(c, addr):
 
                     if boatTime:
                         print("boat time", addr, time.ctime())
-                        toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
-                        if toSend in gameData[code]["Boats"].values():
-                            toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
-                        #toSend = FindGrid.StartAnalysis().startAnalysis(img)
+                        #toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                        #if toSend in gameData[code]["Boats"].values():
+                        #    toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
+                        toSend = FindGrid.StartAnalysis().startAnalysis(img)
                         gameData[code]["Boats"][c] = toSend
                     else:
                         print("Shot", addr, time.ctime())
-                        with lock: toSend = tShots.pop(0)
-                        #toSend = FindGrid.PlayAnalysis().newShot(img, history)
+                        #with lock: toSend = tShots.pop(0)
+                        toSend = FindGrid.PlayAnalysis().newShot(img, history)
                         history[toSend[0]][toSend[1]] = 1
                         gameData[code]["History"][c] = history
                 except KeyboardInterrupt:
@@ -156,7 +157,7 @@ def acceptedClient(c, addr):
             enemy.close()
             #print(gameData)
             #print(gameID)
-        tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2], [0, 0], [6, 0], [5, 5], [7, 0], [5, 6], [8, 0], [6, 9], [9, 0], [7, 9], [7, 1], [8, 9], [8, 1], [9, 9], [9, 1], [0, 3], [6, 3], [0, 4], [6, 4], [0, 5], [6, 5], [0, 6], [0, 9], [0, 7], [1, 9], [2, 0], [2, 9], [3, 0], [3, 9], [4, 0], [4, 9]]
+        #tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2], [0, 0], [6, 0], [5, 5], [7, 0], [5, 6], [8, 0], [6, 9], [9, 0], [7, 9], [7, 1], [8, 9], [8, 1], [9, 9], [9, 1], [0, 3], [6, 3], [0, 4], [6, 4], [0, 5], [6, 5], [0, 6], [0, 9], [0, 7], [1, 9], [2, 0], [2, 9], [3, 0], [3, 9], [4, 0], [4, 9]]
     c.close()
     #print("Done!")
 
