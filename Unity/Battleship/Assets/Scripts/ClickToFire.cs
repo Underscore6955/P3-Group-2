@@ -52,7 +52,7 @@ public class ClickToFire : MonoBehaviour
             if (particleSpawner == null)
                 Debug.LogError("Assign a ParticleSpawner to enable shot effects.", this);
             else if (result == ShotResult.Hit)
-                particleSpawner.SpawnHit(targetGrid.CellToWorld(cell.x, cell.y));
+                particleSpawner.SpawnHit(targetGrid.CellToWorld(cell.x, cell.y), null);
             else
                 particleSpawner.SpawnMiss(targetGrid.CellToWorld(cell.x, cell.y));
         }

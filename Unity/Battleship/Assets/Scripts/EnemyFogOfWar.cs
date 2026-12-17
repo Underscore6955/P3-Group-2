@@ -14,13 +14,6 @@ public class EnemyFogOfWar : MonoBehaviour
         if (radarVisual == null)
             radarVisual = GetComponent<GridVisual>();
 
-        if (radarVisual == null)
-        {
-            Debug.LogError("EnemyFogOfWar requires a GridVisual on this object or an assigned radar visual.", this);
-            enabled = false;
-            return;
-        }
-
         ApplyVisibility();
     }
 

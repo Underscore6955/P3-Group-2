@@ -95,6 +95,10 @@ PrefabInstance:
       value: CarrierShip
       objectReference: {fileID: 0}
     - target: {fileID: 2158201124945567830, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2158201124945567830, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
       propertyPath: m_LocalPosition.x
       value: 19.5
       objectReference: {fileID: 0}
@@ -136,7 +140,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6236203734658666500, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
       propertyPath: m_Size.x
-      value: 12.894298
+      value: 19.314314
       objectReference: {fileID: 0}
     - target: {fileID: 6236203734658666500, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
       propertyPath: m_Size.z
@@ -144,7 +148,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6236203734658666500, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
       propertyPath: m_Center.x
-      value: 0.43391514
+      value: 0.61224395
       objectReference: {fileID: 0}
     - target: {fileID: 6236203734658666500, guid: d45d9b80673130f4fba3a22236d0b163, type: 3}
       propertyPath: m_Center.z

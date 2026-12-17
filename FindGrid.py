@@ -216,8 +216,6 @@ class GridAnalysis:
                 outputGrid.append(grid[i])
             print(f"\rPoint {i} of {len(grid)} is connected to {pointsConnected} points", end="", flush=True)
         print()
-
-        cv2.imshow("img", cv2.resize(image, None, fx=0.2,fy=0.2))
         cv2.imwrite(f'{file.replace('imgs', 'Results').replace('.jpg','')}_Connected.jpg', image)
         return outputGrid
     def connectedPoints(self, grid, i, downVector, rightVector, image):
