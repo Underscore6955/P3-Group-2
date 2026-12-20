@@ -1,2 +1,10 @@
 .vscode/settings.json
 /Unity/Battleship/UserSettings
+*.settings
+Unity/Battleship/UserSettings/EditorUserSettings.asset
+Unity/Battleship/UserSettings/HierarchyWindow.settings
+Unity/Battleship/UserSettings/Layouts/default-6000.dwlt
+Unity/Battleship/ProjectSettings/QualitySettings.asset
+Unity/Battleship/UserSettings/PlayModeUserSettings.asset
+Unity/Battleship/UserSettings/Search.settings
+Unity/Battleship/UserSettings/EditorUserSettings.asset
