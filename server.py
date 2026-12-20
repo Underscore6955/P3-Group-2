@@ -10,7 +10,7 @@ s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 #Lock thread if thread need to read/write a global variable
 
-host = "127.0.0.1" #Replace IP
+host = "192.168.0.190" #Replace IP
 port = 50005
 lock = threading.Lock()
 
@@ -108,11 +108,13 @@ def acceptedClient(c, addr):
 
                     if boatTime:
                         print("boat time", addr, time.ctime())
-                        toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
-                        if toSend in gameData[code]["Boats"].values():
-                            toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
-                        #toSend = FindGrid.StartAnalysis().startAnalysis(img)
-                        gameData[code]["Boats"][c] = toSend
+                        #toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                        #if toSend in gameData[code]["Boats"].values():
+                        #    toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
+                        toSend = FindGrid.StartAnalysis().startAnalysis(img)
+                        print("finished anal")
+                        gameData[code]["Boats"][c] = toSend[0]
+                        print("set data")
                     else:
                         print("Shot", addr, time.ctime())
                         with lock: toSend = tShots.pop(0)
