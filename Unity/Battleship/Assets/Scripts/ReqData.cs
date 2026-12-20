@@ -181,11 +181,13 @@ public class ReqData : MonoBehaviour
             catch (Exception e)
             {
                 print(e);
+				client.Close();
 			}
 		}
 		catch (Exception e)
 		{
 			print(e);
+			client.Close();
 			return;
 		}
 	}
@@ -245,11 +247,13 @@ public class ReqData : MonoBehaviour
 			catch (OperationCanceledException)
 			{
 				print("Was destroyed while waiting");
+				client.Close();
 				break;
 			}
 			catch (Exception e)
 			{
 				print(e);
+				client.Close();
 				break;
 			}
 		}
@@ -358,18 +362,22 @@ public class ReqData : MonoBehaviour
 			catch (Exception e)
 			{
 				print(e);
+				client.Close();
 				return;
 			}
 		}
 		catch (Exception e)
 		{
 			print(e);
+			client.Close();
 			return;
 		}
 	}
 
 	private void OnDestroy()
 	{
+		//print("meowrrr");
+		//client.Shutdown(SocketShutdown.Both);
         client?.Close();
 	}
 }

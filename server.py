@@ -58,6 +58,7 @@ def acceptedClient(c, addr):
     history = np.zeros((10,10))
     playerIndex = 0
     enemy = None
+    gameCode = []
     while True:
         try:
             code = str(c.recv(6), "utf-8")
@@ -67,12 +68,16 @@ def acceptedClient(c, addr):
                     while code == '\x00' or code in gameID:
                         code = ''.join(random.SystemRandom().choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') for _ in range(6))
                     gameID.append(code)
+                    gameCode.append(code)
+                    print(gameCode)
                     c.send(bytes(code, "utf-8"))
                     gameData[code] = {'Players': [c], 'Boats': {c: [], }, 'History': {c: history, }}
                     #print(gameData, gameData.items())
                     time.sleep(1)
             else:
                 if c not in gameData[code]["Players"]:
+                    gameCode.append(code)
+                    print(gameCode)
                     gameData[code]["Players"].append(c)
                     playerIndex = 1
 
@@ -89,13 +94,12 @@ def acceptedClient(c, addr):
                 raw = c.recv(size)
                 while len(raw) < size:
                     #print(len(raw), #print(type(raw)))
-                    raw += c.recv(size)
+                    raw += c.recv(size-len(raw))
                 #print(size, len(raw))
                 try:
                     #print("image", addr, time.ctime())
                     nparr = np.frombuffer(raw, np.uint8)
                     img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-                    cv2.imwrite("test.jpg", img)
                     #print(img, "\n", addr, time.ctime(), "\n", img.shape)
                     if img is None:
                         print("No image", "\nSize",  size, "\nRaw data", raw, "\nNumpy image", img, "\n", addr, time.ctime())
@@ -104,17 +108,17 @@ def acceptedClient(c, addr):
 
                     if boatTime:
                         print("boat time", addr, time.ctime())
-                        #toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
-                        #if toSend in gameData[code]["Boats"].values():
-                        #    toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
-                        toSend = FindGrid.StartAnalysis().startAnalysis(img)
+                        toSend = [[[6, 0], [9, 0]], [[7, 1], [9, 1]], [[1, 2], [2, 2]], [[6, 3], [6, 5]], [[0, 9], [4, 9]]]
+                        if toSend in gameData[code]["Boats"].values():
+                            toSend = [[[1,1],[1,3]], [[5,5],[5,6]], [[6,9],[9,9]], [[0, 3], [0, 7]], [[2, 0],[4, 0]]]
+                        #toSend = FindGrid.StartAnalysis().startAnalysis(img)
                         gameData[code]["Boats"][c] = toSend
                     else:
                         print("Shot", addr, time.ctime())
-                        #with lock: toSend = tShots.pop(0)
-                        toSend = FindGrid.PlayAnalysis().newShot(img, history)
-                        history[toSend[0]][toSend[1]] = 1
-                        gameData[code]["History"][c] = history
+                        with lock: toSend = tShots.pop(0)
+                        #toSend = FindGrid.PlayAnalysis().newShot(img, history)
+                        #history[toSend[0]][toSend[1]] = 1
+                        gameData[code]["History"][c] = history[toSend[0]][toSend[1]] = 1
                 except KeyboardInterrupt:
                     print("keyboard interrupt", addr, time.ctime())
                     exit()
@@ -150,16 +154,19 @@ def acceptedClient(c, addr):
         except:
             #print("Exception while true", addr, time.ctime())
             break
-    with lock:
-        if code in gameID or code in gameData:
-            gameData.pop(code)
-            gameID.remove(code)
-            enemy.close()
             #print(gameData)
             #print(gameID)
         #tShots = [[1, 1], [2, 2], [0, 1], [2, 1], [1, 2], [2, 3], [1, 3], [1, 2], [0, 0], [6, 0], [5, 5], [7, 0], [5, 6], [8, 0], [6, 9], [9, 0], [7, 9], [7, 1], [8, 9], [8, 1], [9, 9], [9, 1], [0, 3], [6, 3], [0, 4], [6, 4], [0, 5], [6, 5], [0, 6], [0, 9], [0, 7], [1, 9], [2, 0], [2, 9], [3, 0], [3, 9], [4, 0], [4, 9]]
+
+    with lock:
+        if gameCode[0] in gameID or gameCode[0] in gameData:
+            gameData[gameCode[0]]["Players"][(1+playerIndex)%2].close()
+            gameData.pop(gameCode[0])
+            gameID.remove(gameCode[0])
+            gameCode.remove(gameCode[0])
+            print(gameData, gameID, gameCode)
     c.close()
-    #print("Done!")
+    print("Done!")
 
 def matchingPlayers(c, addr):
     while True:
